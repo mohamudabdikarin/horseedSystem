@@ -5,6 +5,7 @@ import {
   getStudentById,
   updateStudent,
   deleteStudent,
+  setStudentPassword,
 } from '../controllers/studentController.js';
 import authMiddleware from '../middleware/authMiddleware.js';
 
@@ -16,6 +17,9 @@ router.use(authMiddleware);
 router.route('/')
   .post(createStudent)
   .get(getStudents);
+
+// More specific routes must come BEFORE generic /:id routes
+router.put('/:id/generate-password', setStudentPassword);
 
 router.route('/:id')
   .get(getStudentById)

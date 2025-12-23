@@ -38,6 +38,29 @@ const studentSchema = new mongoose.Schema(
     graduationDate: {
       type: Date,
     },
+    password: {
+      type: String,
+      select: false, // Don't return password by default (hashed)
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true, // Allows null values but enforces uniqueness when present
+    },
+    phone: {
+      type: String,
+      trim: true,
+    },
+    gender: {
+      type: String,
+      enum: ['Male', 'Female'],
+    },
+    address: {
+      type: String,
+      trim: true,
+    },
   },
   { timestamps: true }
 );

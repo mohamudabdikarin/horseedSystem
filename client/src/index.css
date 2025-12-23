@@ -2,7 +2,150 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Optional: Set a global background and text color */
-body {
-  @apply bg-background text-text;
+/* ============================================
+   HORSEED ACADEMY DESIGN SYSTEM
+   Modern, Professional, Sleek
+   ============================================ */
+
+@layer base {
+  * {
+    @apply border-neutral-200;
+  }
+  
+  body {
+    @apply bg-[#F8F9FB] text-neutral-800 font-sans antialiased;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display font-bold text-[#1F2937] tracking-tight;
+  }
+  
+  /* Unified Typography Scale */
+  h1 { @apply text-[26px] leading-tight; }
+  h2 { @apply text-[20px] leading-snug; }
+  h3 { @apply text-[18px] leading-snug; }
+  h4 { @apply text-[16px] leading-normal; }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  *:focus-visible {
+    @apply outline-none ring-2 ring-primary/30 ring-offset-2;
+  }
+}
+
+@layer components {
+  /* BACKGROUND PATTERNS */
+  .bg-grid-pattern {
+    background-color: white;
+    background-image: 
+      linear-gradient(to right, #f0f0f0 1px, transparent 1px),
+      linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
+    background-size: 6rem 4rem;
+  }
+  
+  .bg-grid-pattern-subtle {
+    background-color: white;
+    background-image: 
+      linear-gradient(to right, #f9f9f9 1px, transparent 1px),
+      linear-gradient(to bottom, #f9f9f9 1px, transparent 1px);
+    background-size: 4rem 4rem;
+  }
+  
+  .bg-radial-blue {
+    background: radial-gradient(circle 500px at 50% 200px, #C9EBFF, transparent);
+  }
+  
+  .bg-radial-blue-large {
+    background: radial-gradient(circle 800px at 50% 300px, #C9EBFF, transparent);
+  }
+
+  /* BUTTONS */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 
+           font-semibold rounded-lg transition-all duration-300 
+           focus:outline-none focus:ring-2 focus:ring-offset-2
+           disabled:opacity-50 disabled:cursor-not-allowed
+           active:scale-95;
+  }
+  
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-700 
+           shadow-lg hover:shadow-primary/30;
+  }
+  
+  .btn-secondary {
+    @apply btn bg-secondary text-white hover:bg-secondary-700 
+           shadow-lg hover:shadow-secondary/30;
+  }
+  
+  .btn-accent {
+    @apply btn bg-accent text-primary-900 hover:bg-accent-300 
+           shadow-lg hover:shadow-accent/30;
+  }
+  
+  .btn-outline {
+    @apply btn border-2 border-primary text-primary 
+           hover:bg-primary-50 focus:ring-primary-500;
+  }
+  
+  .btn-ghost {
+    @apply btn text-neutral-600 hover:bg-neutral-100 hover:text-primary;
+  }
+  
+  .btn-sm {
+    @apply px-4 py-2 text-sm;
+  }
+  
+  .btn-lg {
+    @apply px-8 py-4 text-lg;
+  }
+
+  /* CARDS */
+  .card {
+    @apply bg-white rounded-xl shadow-md border border-neutral-100 
+           p-6 transition-all duration-300;
+  }
+  
+  .card-hover {
+    @apply card hover:shadow-xl hover:-translate-y-1 hover:border-accent-200;
+  }
+  
+  /* INPUTS */
+  .input {
+    @apply w-full px-4 py-3 rounded-lg border border-neutral-300 
+           bg-white text-neutral-900 placeholder-neutral-400
+           focus:border-primary focus:ring-2 focus:ring-primary/20
+           transition-all duration-200;
+  }
+  
+  .input-error {
+    @apply input border-error focus:border-error focus:ring-error/20;
+  }
+  
+  .label {
+    @apply block text-sm font-medium text-neutral-700 mb-2;
+  }
+
+  /* BADGES */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  }
+  
+  .badge-primary {
+    @apply badge bg-primary-50 text-primary-700 border border-primary-100;
+  }
+  
+  .badge-success {
+    @apply badge bg-green-50 text-green-700 border border-green-100;
+  }
+  
+  .badge-warning {
+    @apply badge bg-orange-50 text-orange-700 border border-orange-100;
+  }
+  
+  .badge-error {
+    @apply badge bg-red-50 text-red-700 border border-red-100;
+  }
 }

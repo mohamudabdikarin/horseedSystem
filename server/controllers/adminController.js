@@ -1,4 +1,5 @@
 import User from '../models/User.js';
+import Student from '../models/Student.js';
 
 /**
  * @desc    Create a new admin account
@@ -6,17 +7,30 @@ import User from '../models/User.js';
  * @access  Private (SuperAdmin only)
  */
 const createAdmin = async (req, res) => {
-  // This function is unchanged
-  const { email, password } = req.body;
+  const { email, password, role = 'Admin' } = req.body;
   if (!email || !password) {
     return res.status(400).json({ message: 'Please provide email and password' });
   }
+  
+  // Validate role
+  if (!['Admin', 'SuperAdmin', 'AttendanceManager'].includes(role)) {
+    return res.status(400).json({ message: 'Invalid role specified' });
+  }
+  
   try {
+    // Check if email exists in User collection
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ message: 'User with this email already exists' });
     }
-    const user = await User.create({ email, password, role: 'Admin' });
+    
+    // Check if email exists in Student collection
+    const studentExists = await Student.findOne({ email });
+    if (studentExists) {
+      return res.status(400).json({ message: 'This email is already registered to a student' });
+    }
+    
+    const user = await User.create({ email, password, role });
     if (user) {
       res.status(201).json({ _id: user._id, email: user.email, role: user.role });
     } else {
@@ -66,8 +80,15 @@ const updateUser = async (req, res) => {
     if (email) {
       const emailExists = await User.findOne({ email, _id: { $ne: id } });
       if (emailExists) {
-        return res.status(400).json({ message: 'Email already in use' });
+        return res.status(400).json({ message: 'Email already in use by another admin' });
       }
+      
+      // Check if email exists in Student collection
+      const studentExists = await Student.findOne({ email });
+      if (studentExists) {
+        return res.status(400).json({ message: 'This email is already registered to a student' });
+      }
+      
       user.email = email;
     }
 

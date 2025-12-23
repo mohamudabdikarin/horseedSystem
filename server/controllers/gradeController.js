@@ -61,6 +61,31 @@ const getGradesForStudent = async (req, res) => {
   }
 };
 
+// @desc    Update a grade
+// @route   PUT /api/grades/:gradeId
+// @access  Private (Admin)
+const updateGrade = async (req, res) => {
+  const { mark } = req.body;
+
+  if (mark === undefined) {
+    return res.status(400).json({ message: 'Please provide a mark' });
+  }
+
+  try {
+    const grade = await Grade.findById(req.params.gradeId);
+    if (!grade) {
+      return res.status(404).json({ message: 'Grade not found' });
+    }
+
+    grade.mark = Number(mark);
+    const updatedGrade = await grade.save();
+
+    res.json(updatedGrade);
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error: error.message });
+  }
+};
+
 // @desc    Delete a specific grade entry
 // @route   DELETE /api/grades/:gradeId
 // @access  Private (Admin)
@@ -78,4 +103,128 @@ const deleteGrade = async (req, res) => {
   }
 };
 
-export { addGrade, getGradesForStudent, deleteGrade };
+// @desc    Bulk import grades from CSV/Excel
+// @route   POST /api/grades/bulk-import
+// @access  Private (Admin)
+const bulkImportGrades = async (req, res) => {
+  try {
+    const { grades } = req.body; // Array of { studentId, courseCode, mark }
+
+    if (!grades || !Array.isArray(grades) || grades.length === 0) {
+      return res.status(400).json({ message: 'Please provide an array of grades' });
+    }
+
+    const results = {
+      success: [],
+      errors: [],
+      skipped: []
+    };
+
+    for (let i = 0; i < grades.length; i++) {
+      const { studentId, courseCode, mark } = grades[i];
+      const rowNumber = i + 2; // +2 because row 1 is header and arrays are 0-indexed
+
+      // Validate required fields
+      if (!studentId || !courseCode || mark === undefined || mark === null || mark === '') {
+        results.errors.push({
+          row: rowNumber,
+          studentId,
+          courseCode,
+          error: 'Missing required fields (studentId, courseCode, or mark)'
+        });
+        continue;
+      }
+
+      // Validate mark range
+      const numericMark = Number(mark);
+      if (isNaN(numericMark) || numericMark < 0 || numericMark > 100) {
+        results.errors.push({
+          row: rowNumber,
+          studentId,
+          courseCode,
+          error: 'Mark must be a number between 0 and 100'
+        });
+        continue;
+      }
+
+      try {
+        // Find student by studentId (not MongoDB _id)
+        const student = await Student.findOne({ studentId: studentId.toString().trim() });
+        if (!student) {
+          results.errors.push({
+            row: rowNumber,
+            studentId,
+            courseCode,
+            error: 'Student not found'
+          });
+          continue;
+        }
+
+        // Find course by code
+        const course = await Course.findOne({ code: courseCode.toString().trim() });
+        if (!course) {
+          results.errors.push({
+            row: rowNumber,
+            studentId,
+            courseCode,
+            error: 'Course not found'
+          });
+          continue;
+        }
+
+        // Check if grade already exists
+        const existingGrade = await Grade.findOne({ 
+          student: student._id, 
+          course: course._id 
+        });
+
+        if (existingGrade) {
+          // Update existing grade
+          existingGrade.mark = numericMark;
+          await existingGrade.save();
+          results.skipped.push({
+            row: rowNumber,
+            studentId,
+            courseCode,
+            message: `Grade updated from ${existingGrade.mark} to ${numericMark}`
+          });
+        } else {
+          // Create new grade
+          await Grade.create({
+            student: student._id,
+            course: course._id,
+            mark: numericMark
+          });
+          results.success.push({
+            row: rowNumber,
+            studentId,
+            courseCode,
+            mark: numericMark
+          });
+        }
+      } catch (error) {
+        results.errors.push({
+          row: rowNumber,
+          studentId,
+          courseCode,
+          error: error.message
+        });
+      }
+    }
+
+    res.status(200).json({
+      message: 'Bulk import completed',
+      summary: {
+        total: grades.length,
+        successful: results.success.length,
+        updated: results.skipped.length,
+        failed: results.errors.length
+      },
+      results
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error: error.message });
+  }
+};
+
+export { addGrade, getGradesForStudent, updateGrade, deleteGrade, bulkImportGrades };

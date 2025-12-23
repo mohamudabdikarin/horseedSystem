@@ -78,7 +78,16 @@ const deleteCourse = async (req, res) => {
   try {
     const course = await Course.findById(req.params.id);
     if (course) {
-      // TODO: Check if any grades are associated with this course before deleting
+      // Check if any grades are associated with this course before deleting
+      const Grade = (await import('../models/Grade.js')).default;
+      const associatedGrades = await Grade.countDocuments({ course: req.params.id });
+      
+      if (associatedGrades > 0) {
+        return res.status(400).json({ 
+          message: `Cannot delete course. ${associatedGrades} grade(s) are associated with this course.` 
+        });
+      }
+      
       await Course.deleteOne({ _id: req.params.id });
       res.json({ message: 'Course removed' });
     } else {

@@ -2,14 +2,13 @@ import React, { useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import { FaBars } from 'react-icons/fa';
-import { useAuth } from '../context/AuthContext'; // <-- Import the useAuth hook
+import { useAuth } from '../context/AuthContext';
 
 const AdminLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const { user, logout } = useAuth(); // <-- Get user data and logout function
+  const { user, logout } = useAuth();
 
-  // Create initials from the user's email
   const getInitials = (email) => {
     if (!email) return '?';
     return email.substring(0, 2).toUpperCase();
@@ -18,31 +17,31 @@ const AdminLayout = () => {
   const initials = getInitials(user?.email);
 
   return (
-    <div className="flex h-screen bg-background-light">
+    <div className="flex h-screen bg-[#F8F9FB]">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-hidden">
         
         {/* Header */}
-        <header className="bg-background shadow-md h-16 flex items-center justify-between px-6 border-b border-accent-border z-10">
+        <header className="bg-white shadow-[0_1px_3px_rgba(0,0,0,0.05)] h-14 flex items-center justify-between px-6 border-b border-neutral-100 z-10">
           
           {/* Hamburger Menu (Mobile Only) */}
           <button
             onClick={() => setIsSidebarOpen(true)}
-            className="text-text lg:hidden"
+            className="text-[#6B7280] lg:hidden hover:text-primary transition-colors"
           >
-            <FaBars size={24} />
+            <FaBars size={20} />
           </button>
 
           {/* Spacer on the left */}
           <div className="lg:w-0"></div> 
           
-          {/* --- NEW: Profile Dropdown Menu --- */}
+          {/* --- Profile Dropdown Menu --- */}
           <div className="relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white font-bold"
+              className="flex items-center justify-center w-9 h-9 rounded-xl bg-primary text-white text-[13px] font-bold shadow-[0_2px_8px_rgba(39,76,119,0.25)] hover:bg-primary-700 transition-colors"
             >
               {initials}
             </button>
@@ -50,24 +49,24 @@ const AdminLayout = () => {
             {/* Dropdown Content */}
             {isDropdownOpen && (
               <div 
-                className="absolute right-0 mt-2 w-56 bg-background rounded-lg shadow-xl border border-accent-border"
-                onMouseLeave={() => setIsDropdownOpen(false)} // Close on mouse leave
+                className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.12)] border border-neutral-100 z-50"
+                onMouseLeave={() => setIsDropdownOpen(false)}
               >
-                <div className="p-4 border-b border-accent-border">
-                  <p className="font-medium text-text">{user.email}</p>
-                  <p className="text-sm text-text-secondary">{user.role}</p>
+                <div className="p-4 border-b border-neutral-100">
+                  <p className="text-[14px] font-semibold text-[#1F2937] truncate">{user.email}</p>
+                  <p className="text-[11px] text-[#6B7280] uppercase tracking-wider mt-1">{user.role}</p>
                 </div>
                 <div className="p-2">
                   <Link
                     to="/admin/profile"
                     onClick={() => setIsDropdownOpen(false)}
-                    className="block w-full text-left px-4 py-2 rounded-md text-text-secondary hover:bg-background-light"
+                    className="block w-full text-left px-4 py-2 rounded-lg text-[14px] text-[#6B7280] hover:bg-neutral-50 hover:text-primary transition-colors"
                   >
                     My Profile
                   </Link>
                   <button
                     onClick={logout}
-                    className="block w-full text-left px-4 py-2 rounded-md text-accent-danger hover:bg-background-light"
+                    className="block w-full text-left px-4 py-2 rounded-lg text-[14px] text-red-500 hover:bg-red-50 transition-colors"
                   >
                     Logout
                   </button>
@@ -80,7 +79,9 @@ const AdminLayout = () => {
         </header>
 
         {/* Scrollable content area */}
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-background-light p-6">
+        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-[#F8F9FB] p-6 lg:p-8 relative">
+          {/* Subtle Grid Background */}
+          <div className="absolute inset-0 -z-10 h-full w-full bg-grid-pattern-subtle opacity-50"></div>
           <Outlet />
         </main>
       </div>

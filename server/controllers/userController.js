@@ -44,8 +44,8 @@ const updateMyProfile = async (req, res) => {
 
     // Update password if provided
     if (password) {
-      if (password.length < 6) {
-        return res.status(400).json({ message: 'Password must be at least 6 characters' });
+      if (password.length < 4) {
+        return res.status(400).json({ message: 'Password must be at least 4 digits' });
       }
       // The pre-save hook in User.js will automatically hash this
       user.password = password;

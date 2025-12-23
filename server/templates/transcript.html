@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Official Transcript</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Times+New+Roman:wght@400;700&display=swap');
+    
+    body {
+      font-family: 'Times New Roman', Times, serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+    
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    /* High-quality print styles */
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    
+    table {
+      border-collapse: collapse;
+      font-variant-numeric: lining-nums;
+    }
+    
+    td, th {
+      text-rendering: optimizeLegibility;
+    }
+    
+    /* Ensure crisp borders */
+    .border {
+      border-width: 1px;
+      border-style: solid;
+    }
+    
+    .border-black {
+      border-color: #000000;
+    }
+    
+    /* High contrast backgrounds */
+    .bg-gray-400 {
+      background-color: #9ca3af !important;
+    }
+    
+    .bg-\[#d1d5db\] {
+      background-color: #d1d5db !important;
+    }
+    
+    .bg-\[#cc0000\] {
+      background-color: #cc0000 !important;
+    }
+    
+    .bg-\[#e5e7eb\] {
+      background-color: #e5e7eb !important;
+    }
+  </style>
+</head>
+<body class="bg-white text-black p-4 max-w-[210mm] mx-auto min-h-[297mm]">
+
+  <!-- HEADER IMAGE -->
+  <div class="w-full mb-1 mt-6">
+    <img src="header.png" class="w-full h-auto block" alt="Header" />
+  </div>
+  
+
+  <!-- INFO BOX -->
+  <div class="border-[2px] mt-4 border-black rounded-[2rem] px-4 py-5 mb-3 relative">
+    <h2 class="text-center font-bold text-[18pt] mb-2 uppercase tracking-wide text-black">
+      OFFICIAL TRANSCRIPT
+    </h2>
+
+    <div class="grid grid-cols-2 gap-y-3 text[16pt] font-bold">
+      <div class="flex">
+        <span class="mr-2">Name:</span>
+        <span class="font-bold">__NAME__</span>
+      </div>
+      <div class="flex justify-center">
+        <span class="mr-2">Batch:</span>
+        <span class="font-bold">__BATCH__</span>
+      </div>
+      <div class="flex">
+        <span class="mr-2">Faculty:</span>
+        <span class="font-bold">__FACULTY__</span>
+      </div>
+      <div class="flex justify-center">
+        <span class="mr-2">Date of issue:</span>
+        <span class="font-bold">__YEAR__</span>
+      </div>
+      <div class="col-span-2 flex mt-1">
+        <span class="mr-2">Department:</span>
+        <span class="font-bold">__DEPARTMENT__</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT TABLE -->
+  <table class="w-[730px] mx-auto border-collapse border border-black text-center">
+    <!-- TITLE -->
+    <thead>
+      <tr>
+        <th colspan="8" class="border border-black font-bold text-[12pt] bg-white">
+          RESULT TABLE
+        </th>
+      </tr>
+      <!-- HEADER ROW -->
+      <tr class="font-normal text-[11pt] bg-gray-400 text-black">
+        <th class="border border-black font-normal w-[6%]">No</th>
+        <th class="border border-black px-2 font-normal w-[30%]">Course Name</th>
+        <th class="border border-black font-normal w-[8%]">Marks</th>
+        <th class="border border-black font-normal w-[6%]">No</th>
+        <th class="border border-black px-2 font-normal w-[30%]">Course Name</th>
+        <th class="border border-black font-normal w-[8%]">Marks</th>
+        <th class="border border-black font-normal w-[8%]">Total</th>
+        <th class="border border-black font-normal w-[4%]">Grade</th>
+      </tr>
+    </thead>
+
+    <tbody class="text-[9pt] font-sans font-bold">
+      <!-- DYNAMIC COURSE ROWS -->
+      __COURSE_ROWS__
+      
+      <!-- TOTAL ROW -->
+      <tr class="font-bold text-black bg-[#d1d5db] print-exact font-serif">
+        <td class="border border-black bg-[#d1d5db] border-r-0"></td>
+        <td colspan="5" class="border border-black py-1 bg-[#d1d5db] text-center font-sans">Total</td>
+        <td class="border border-black w-[6%] py-1 font-sans">__TOTALMARKS__</td>
+        <td class="border border-black"></td>
+      </tr>
+
+      <!-- AVERAGE ROW -->
+      <tr class="font-bold text-black bg-[#d1d5db] print-exact font-serif">
+        <td class="border border-black bg-[#d1d5db] border-r-0"></td>
+        <td colspan="5" class="border border-black py-1 bg-[#d1d5db] text-center font-sans">Average</td>
+        <td class="border border-black py-1 font-sans">__AVERAGE__%</td>
+        <td class="border border-black"></td>
+      </tr>
+
+      <!-- GRADE ROW -->
+      <tr class="font-bold text-black bg-[#d1d5db] print-exact font-serif">
+        <td class="border border-black bg-[#d1d5db] border-r-0"></td>
+        <td colspan="5" class="border border-black py-1 bg-[#d1d5db] text-center font-sans">Grade</td>
+        <td class="border border-black py-1 font-sans">__FINALGRADE__</td>
+        <td class="border border-black"></td>
+      </tr>
+
+      <!-- GENERAL GRADE POINT ROW -->
+      <tr class="bg-[#cc0000] text-black font-sans print-exact">
+        <td class="border border-black bg-[#cc0000] border-r-0"></td>
+        <td colspan="6" class="border border-black text-center text-[12pt]">General Grade Point</td>
+        <td class="border border-black bg-[#cc0000]"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- GRADING SYSTEM TABLE -->
+  <table class="w-[730px] mx-auto border-collapse mb-12 text-center text-sm mt-4">
+    <tr class="bg-[#d1d5db] print-exact">
+      <td colspan="8" class="border-x border-black font-bold text-left">Grading System</td>
+    </tr>
+    <tr>
+      <td class="border border-black bg-[#e5e7eb] font-bold w-[50px] print-exact"></td>
+      <td class="border border-black bg-[#e5e7eb] font-bold py-1 w-24 print-exact">Points</td>
+      <td class="border border-black py-1">100-90</td>
+      <td class="border border-black py-1">89-80</td>
+      <td class="border border-black py-1">79-70</td>
+      <td class="border border-black py-1">69-60</td>
+      <td class="border border-black py-1">59-50</td>
+      <td class="border border-black py-1">&lt;50</td>
+    </tr>
+    <tr>
+      <td class="border border-black bg-[#e5e7eb] font-bold print-exact"></td>
+      <td class="border border-black bg-[#e5e7eb] font-bold py-1 print-exact">Grade</td>
+      <td class="border border-black py-1">A</td>
+      <td class="border border-black py-1">B</td>
+      <td class="border border-black py-1">C</td>
+      <td class="border border-black py-1">D</td>
+      <td class="border border-black py-1">E</td>
+      <td class="border border-black py-1">Fail</td>
+    </tr>
+  </table>
+
+  <!-- SIGNATURES -->
+  <div class="flex justify-between items-start mt-24 px-4 font-serif">
+    <!-- Left Signature -->
+    <div class="text-center w-1/2">
+      <div class="font-bold text-xl mb-12 text-black">Academic Officer</div>
+      <div class="text-lg mb-8 uppercase text-black">__ACADEMIC_OFFICER__</div>
+      <div class="h-px bg-black w-3/4 mx-auto"></div>
+    </div>
+
+    <!-- Right Signature -->
+    <div class="text-center w-1/2">
+      <div class="font-bold text-xl mb-12 text-black">Dean Of __FACULTY__</div>
+      <div class="text-lg mb-8 uppercase text-black">__DEAN_OF_DEPARTMENT__</div>
+      <div class="h-px bg-black w-3/4 mx-auto"></div>
+    </div>
+  </div>
+
+</body>
+</html>

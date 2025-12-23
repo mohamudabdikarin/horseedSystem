@@ -7,7 +7,7 @@ const PrivateRoute = ({ children }) => {
 
   // If token exists, render the children (AdminLayout)
   // If not, redirect to login
-  return token ? children : <Navigate to="/admin/login" replace />;
+  return token ? children : <Navigate to="/login" replace />;
 };
 
 export default PrivateRoute;

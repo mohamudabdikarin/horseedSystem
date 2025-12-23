@@ -1,6 +1,7 @@
 import Student from '../models/Student.js';
 import Department from '../models/Department.js';
 import Grade from '../models/Grade.js';
+import User from '../models/User.js';
 
 // --- Helper function for auto-incrementing Student ID ---
 const generateNextStudentId = async () => {
@@ -12,7 +13,7 @@ const generateNextStudentId = async () => {
       nextIdNumber = lastIdNumber + 1;
     }
   }
-  return String(nextIdNumber).padStart(5, '0');
+  return String(nextIdNumber).padStart(4, '0');
 };
 
 // --- NEW Helper function for auto-incrementing Certificate Code ---
@@ -32,32 +33,64 @@ const generateNextCertificateCode = async () => {
   return String(nextCodeNumber).padStart(4, '0'); // e.g., "0901"
 };
 const createStudent = async (req, res) => {
-  const { studentId, name, batch, departmentId } = req.body;
+  const { name, batch, departmentId, email, phone, gender, address } = req.body;
 
-  if (!studentId || !name || !batch || !departmentId) {
+  if (!name || !batch || !departmentId) {
     return res.status(400).json({ message: 'Please provide all required student fields' });
   }
 
-  try {
-    const studentExists = await Student.findOne({ studentId });
-    if (studentExists) {
-      return res.status(400).json({ message: 'Student with this ID already exists' });
-    }
+  if (!gender) {
+    return res.status(400).json({ message: 'Gender is required' });
+  }
 
+  try {
     const department = await Department.findById(departmentId);
     if (!department) {
       return res.status(404).json({ message: 'Department not found' });
     }
+
+    // Check if email is already used by an admin
+    if (email) {
+      const adminExists = await User.findOne({ email });
+      if (adminExists) {
+        return res.status(400).json({ message: 'This email is already registered to an admin user' });
+      }
+      
+      const studentExists = await Student.findOne({ email });
+      if (studentExists) {
+        return res.status(400).json({ message: 'This email is already registered to another student' });
+      }
+    }
+
+    // Auto-generate student ID
+    const studentId = await generateNextStudentId();
+
+    // Auto-generate 4-digit password
+    const plainPassword = Math.floor(1000 + Math.random() * 9000).toString();
+    const bcrypt = await import('bcryptjs');
+    const hashedPassword = await bcrypt.default.hash(plainPassword, 10);
 
     const student = await Student.create({
       studentId,
       name,
       batch,
       department: departmentId,
+      email: email || undefined,
+      phone: phone || undefined,
+      gender,
+      address: address || undefined,
+      password: hashedPassword,
     });
 
-    res.status(201).json(student);
+    // Return student with generated password
+    const studentResponse = student.toObject();
+    studentResponse.generatedPassword = plainPassword;
+
+    res.status(201).json(studentResponse);
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'Email already exists' });
+    }
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
 };
@@ -98,31 +131,97 @@ const getStudentById = async (req, res) => {
 const updateStudent = async (req, res) => {
   try {
     const student = await Student.findById(req.params.id);
-
-    if (student) {
-      student.studentId = req.body.studentId || student.studentId;
-      student.name = req.body.name || student.name;
-      student.batch = req.body.batch || student.batch;
-      student.status = req.body.status || student.status;
-      student.graduationDate = req.body.graduationDate || student.graduationDate;
-
-      if (req.body.departmentId) {
-        const department = await Department.findById(req.body.departmentId);
-        if (!department) {
-          return res.status(404).json({ message: 'Department not found' });
-        }
-        student.department = req.body.departmentId;
-      }
-
-      const updatedStudent = await student.save();
-      res.json(updatedStudent);
-    } else {
-      res.status(404).json({ message: 'Student not found' });
+    if (!student) {
+      return res.status(404).json({ message: 'User not found' });
     }
+
+    const oldStatus = student.status;
+    const newStatus = req.body.status || student.status;
+
+    // --- Validation: Cannot graduate without grades ---
+    if (newStatus === 'Graduated' && oldStatus !== 'Graduated') {
+      const gradeCount = await Grade.countDocuments({ student: student._id });
+      if (gradeCount === 0) {
+        return res.status(400).json({ 
+          message: 'Cannot graduate student without any grades. Please add grades first.' 
+        });
+      }
+    }
+    // ----------------------------
+
+    // --- Certificate Code Management Logic ---
+    // 1. If student is being set to 'Graduated' AND they don't have a code, assign one
+    if (newStatus === 'Graduated' && !student.certificateCode) {
+      student.certificateCode = await generateNextCertificateCode();
+    }
+    
+    // 2. If student status is changing FROM 'Graduated' TO 'Active' or 'Withdrawn', remove certificate code
+    if (oldStatus === 'Graduated' && (newStatus === 'Active' || newStatus === 'Withdrawn')) {
+      student.certificateCode = null;
+      student.graduationDate = null; // Also clear graduation date
+    }
+    // ----------------------------
+
+    // Update all other fields from the request
+    if (req.body.studentId !== undefined) {
+      student.studentId = req.body.studentId;
+    }
+    if (req.body.name !== undefined) {
+      student.name = req.body.name;
+    }
+    if (req.body.batch !== undefined) {
+      student.batch = req.body.batch;
+    }
+    if (req.body.departmentId !== undefined) {
+      student.department = req.body.departmentId;
+    }
+    if (req.body.email !== undefined) {
+      const newEmail = req.body.email || null;
+      
+      // Check if email is being changed and if it conflicts
+      if (newEmail && newEmail !== student.email) {
+        const adminExists = await User.findOne({ email: newEmail });
+        if (adminExists) {
+          return res.status(400).json({ message: 'This email is already registered to an admin user' });
+        }
+        
+        const studentExists = await Student.findOne({ email: newEmail, _id: { $ne: student._id } });
+        if (studentExists) {
+          return res.status(400).json({ message: 'This email is already registered to another student' });
+        }
+      }
+      
+      student.email = newEmail;
+    }
+    if (req.body.phone !== undefined) {
+      student.phone = req.body.phone || null;
+    }
+    if (req.body.gender !== undefined) {
+      student.gender = req.body.gender || null;
+    }
+    if (req.body.address !== undefined) {
+      student.address = req.body.address || null;
+    }
+    
+    // Only update graduation date if status is Graduated
+    if (newStatus === 'Graduated' && req.body.graduationDate !== undefined) {
+      student.graduationDate = req.body.graduationDate || null;
+    }
+    
+    // Update status last
+    student.status = newStatus;
+    
+    const updatedStudent = await student.save();
+    res.json(updatedStudent);
+    
   } catch (error) {
+    if (error.code === 11000) {
+      return res.status(400).json({ message: 'That Student ID is already taken.' });
+    }
     res.status(500).json({ message: 'Server Error', error: error.message });
   }
 };
+
 
 // @desc    Delete a student (and all their grades)
 // @route   DELETE /api/students/:id
@@ -145,6 +244,30 @@ const deleteStudent = async (req, res) => {
   }
 };
 
+// --- Generate New Student Password (Admin only) ---
+const setStudentPassword = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const student = await Student.findById(id);
+    if (!student) {
+      return res.status(404).json({ message: 'Student not found' });
+    }
+
+    // Generate new 4-digit password
+    const plainPassword = Math.floor(1000 + Math.random() * 9000).toString();
+    const bcrypt = await import('bcryptjs');
+    const hashedPassword = await bcrypt.default.hash(plainPassword, 10);
+    
+    student.password = hashedPassword;
+    await student.save();
+
+    res.status(200).json({ message: 'New password generated successfully', password: plainPassword });
+  } catch (error) {
+    res.status(500).json({ message: 'Server Error', error: error.message });
+  }
+};
+
 export {
   createStudent,
   getStudents,
@@ -152,5 +275,6 @@ export {
   updateStudent,
   deleteStudent,
   generateNextStudentId,
-  generateNextCertificateCode
+  generateNextCertificateCode,
+  setStudentPassword
 };

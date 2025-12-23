@@ -1,9 +1,9 @@
 import express from 'express';
 import {
   checkStudentExists,
-  generateCertificate,
-  generateTranscript
+  generateCertificate
 } from '../controllers/verifyController.js';
+import { generateTranscriptFromExcel, generateSimpleTranscript } from '../controllers/transcriptController.js';
 
 const router = express.Router();
 
@@ -15,8 +15,14 @@ router.get('/:code', checkStudentExists);
 // GET /api/verify/certificate/:code
 router.get('/certificate/:code', generateCertificate);
 
-// 3. Generate the Transcript PDF
-// GET /api/verify/transcript/:code
-router.get('/transcript/:code', generateTranscript);
+// 3. Generate the Transcript
+// Use Puppeteer-based HTML template by default, simple PDF if format=simple
+router.get('/transcript/:code', (req, res, next) => {
+  if (req.query.format === 'simple') {
+    return generateSimpleTranscript(req, res, next);
+  }
+  // Default to the improved Puppeteer-based transcript generation
+  return generateTranscriptFromExcel(req, res, next);
+});
 
 export default router;
