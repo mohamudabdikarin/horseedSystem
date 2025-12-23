@@ -73,7 +73,7 @@ const LoginPage = () => {
         <div className="text-center mb-7">
           <div className="flex items-center justify-center mb-5">
             <div className="w-24 h-24 rounded-xl flex items-center justify-center shadow-lg shadow-primary/20">
-              <img className="w-24" src={logo} alt="Horseed Academy Logo" />
+              <img className="w-24" src='/images/logo.png' alt="Horseed Academy Logo" />
             </div>
           </div>
           <h1 className="text-2xl font-bold text-primary-900 mb-2">Welcome Back</h1>
