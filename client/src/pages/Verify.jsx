@@ -4,7 +4,7 @@ import axios from 'axios';
 import * as pdfjsLib from 'pdfjs-dist/build/pdf';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiSearch, FiCheckCircle, FiAlertCircle, FiDownload, FiFileText, FiLogIn } from 'react-icons/fi';
-import logo from '/images/logo.png';
+const logo = '/images/logo.png';
 
 // --- PDF.js Worker Setup ---
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(

@@ -2,23 +2,24 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight, FaChevronUp, FaMapMarkerAlt, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { Users, GraduationCap, BookOpen } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-import hero from '/images/school-exterior.jpeg';
-import labs from '/images/laboratory-tasks.jpeg';
-import scienceLab from '/images/science-lab.jpeg';
-import xafladHidaha from '/images/xaflad-hidaha.jpeg';
-import xafladQelinjebin from '/images/xaflad-qelinjebin.jpeg';
-import qalinjebin from '/images/qalinjebin-dufcad6.jpeg';
-import gradPortrait from '/images/grad-portrait-1.jpeg';
-import spinalCord from '/images/spinal-cord.jpeg';
-import girlspicture from '/images/graduated-students.jpeg';
-import gifts from '/images/gifts.jpeg';
-import qelinjebinArday from '/images/qelinjebin-arday.jpeg';
-import competitions from '/images/competitions.jpg';
-import studentsCompetition from '/images/students-competition.jpg';
-import teachersDay from '/images/teachers-day.jpg';
-import depofSciencethumbn from '/images/thumbnail-depOfscience.png';
-import logo from '/images/logo.png';
-import engMohamthumbn from '/images/engMohamed-thumbn.png'
+// Use string paths for public assets instead of imports
+const hero = '/images/school-exterior.jpeg';
+const labs = '/images/laboratory-tasks.jpeg';
+const scienceLab = '/images/science-lab.jpeg';
+const xafladHidaha = '/images/xaflad-hidaha.jpeg';
+const xafladQelinjebin = '/images/xaflad-qelinjebin.jpeg';
+const qalinjebin = '/images/qalinjebin-dufcad6.jpeg';
+const gradPortrait = '/images/grad-portrait-1.jpeg';
+const spinalCord = '/images/spinal-cord.jpeg';
+const girlspicture = '/images/graduated-students.jpeg';
+const gifts = '/images/gifts.jpeg';
+const qelinjebinArday = '/images/qelinjebin-arday.jpeg';
+const competitions = '/images/competitions.jpg';
+const studentsCompetition = '/images/students-competition.jpg';
+const teachersDay = '/images/teachers-day.jpg';
+const depofSciencethumbn = '/images/thumbnail-depOfscience.png';
+const logo = '/images/logo.png';
+const engMohamthumbn = '/images/engMohamed-thumbn.png';
 const LandingPage = () => {
   // Scroll to top state
   const [showScrollTop, setShowScrollTop] = useState(false);
