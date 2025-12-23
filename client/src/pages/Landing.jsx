@@ -2,24 +2,24 @@ import { Link } from 'react-router-dom';
 import { FaArrowRight, FaChevronUp, FaMapMarkerAlt, FaEnvelope, FaPhone } from 'react-icons/fa';
 import { Users, GraduationCap, BookOpen } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
-// Use string paths for public assets instead of imports
-const hero = '/images/school-exterior.jpeg';
-const labs = '/images/laboratory-tasks.jpeg';
-const scienceLab = '/images/science-lab.jpeg';
-const xafladHidaha = '/images/xaflad-hidaha.jpeg';
-const xafladQelinjebin = '/images/xaflad-qelinjebin.jpeg';
-const qalinjebin = '/images/qalinjebin-dufcad6.jpeg';
-const gradPortrait = '/images/grad-portrait-1.jpeg';
-const spinalCord = '/images/spinal-cord.jpeg';
-const girlspicture = '/images/graduated-students.jpeg';
-const gifts = '/images/gifts.jpeg';
-const qelinjebinArday = '/images/qelinjebin-arday.jpeg';
-const competitions = '/images/competitions.jpg';
-const studentsCompetition = '/images/students-competition.jpg';
-const teachersDay = '/images/teachers-day.jpg';
-const depofSciencethumbn = '/images/thumbnail-depOfscience.png';
-const logo = '/images/logo.png';
-const engMohamthumbn = '/images/engMohamed-thumbn.png';
+// Import images from src/assets for proper bundling
+import hero from '../assets/images/school-exterior.jpeg';
+import labs from '../assets/images/laboratory-tasks.jpeg';
+import scienceLab from '../assets/images/science-lab.jpeg';
+import xafladHidaha from '../assets/images/xaflad-hidaha.jpeg';
+import xafladQelinjebin from '../assets/images/xaflad-qelinjebin.jpeg';
+import qalinjebin from '../assets/images/qalinjebin-dufcad6.jpeg';
+import gradPortrait from '../assets/images/grad-portrait-1.jpeg';
+import spinalCord from '../assets/images/spinal-cord.jpeg';
+import girlspicture from '../assets/images/graduated-students.jpeg';
+import gifts from '../assets/images/gifts.jpeg';
+import qelinjebinArday from '../assets/images/qelinjebin-arday.jpeg';
+import competitions from '../assets/images/competitions.jpg';
+import studentsCompetition from '../assets/images/students-competition.jpg';
+import teachersDay from '../assets/images/teachers-day.jpg';
+import depofSciencethumbn from '../assets/images/thumbnail-depOfscience.png';
+import logo from '../assets/images/logo.png';
+import engMohamthumbn from '../assets/images/engMohamed-thumbn.png';
 const LandingPage = () => {
   // Scroll to top state
   const [showScrollTop, setShowScrollTop] = useState(false);

@@ -4,7 +4,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiUser, FiEye, FiEyeOff, FiLock, FiArrowLeft, FiLogIn, FiAlertCircle, FiHome } from 'react-icons/fi';
 
-const logo = '/images/logo.png';
+import logo from '../assets/images/logo.png';
 
 const LoginPage = () => {
   const [identifier, setIdentifier] = useState(''); // Can be email or student ID
