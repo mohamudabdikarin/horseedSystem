@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 const useApi = () => {
   const api = useMemo(() => {
     const instance = axios.create({
-      baseURL: 'http://localhost:5001/api', // Your backend URL
+      baseURL: `${import.meta.env.VITE_REACT_APP_BACKEND_URL}`,
     });
 
     // This "interceptor" adds the auth token to every request
