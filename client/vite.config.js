@@ -7,6 +7,22 @@ export default defineConfig({
   base: './', // Ensure relative paths work in production
   build: {
     assetsDir: 'assets',
+    rollupOptions: {
+      output: {
+        assetFileNames: (assetInfo) => {
+          const info = assetInfo.name.split('.');
+          const ext = info[info.length - 1];
+          if (/\.(mp4|webm|ogg|mov)$/.test(assetInfo.name)) {
+            return `assets/videos/[name]-[hash][extname]`;
+          }
+          if (/\.(png|jpe?g|gif|svg)$/.test(assetInfo.name)) {
+            return `assets/images/[name]-[hash][extname]`;
+          }
+          return `assets/[name]-[hash][extname]`;
+        }
+      }
+    }
   },
-  publicDir: 'public'
+  publicDir: 'public',
+  assetsInclude: ['**/*.mp4', '**/*.webm', '**/*.ogg', '**/*.mov']
 })
