@@ -146,14 +146,14 @@ const LandingPage = () => {
         id: 1,
         title: "Department of Science Study",
         description: "Experience the vibrant community and activities",
-        videoUrl: "/videos/science-dep.mp4", 
+        videoUrl: "../assets/videos/science-dep.mp4", 
         thumbnail: depofSciencethumbn
       },
       {
         id: 2,
         title: "Academic Excellence",
         description: "Discover our innovative teaching methods",
-        videoUrl: "/videos/academic-excellence.mp4", // Local video file
+        videoUrl: "../assets/videos/academic-excellence.mp4", // Local video file
         thumbnail: engMohamthumbn
       }
     ];
