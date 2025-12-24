@@ -12,10 +12,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   import.meta.url
 ).toString();
 
-// --- Configuration ---
-const API_BASE_URL = 'http://localhost:5001/api/verify';
+import { API_ENDPOINTS } from '../config/api';
 
-// --- PDF Renderer Component ---
+// --- PDF.js Worker Setup ---
 const PdfRenderer = ({ pdfDocument }) => {
   const canvasRef = useRef(null);
   const renderTaskRef = useRef(null);
@@ -112,7 +111,7 @@ const VerifyPage = () => {
     setPdfDocument(null);
 
     try {
-      const checkUrl = `${API_BASE_URL}/${code.trim()}`;
+      const checkUrl = `${API_ENDPOINTS.VERIFY.BASE}/${code.trim()}`;
       const checkResponse = await axios.get(checkUrl);
       
       setStudentData(checkResponse.data);
@@ -142,7 +141,7 @@ const VerifyPage = () => {
       setActiveTab(type);
       setError(null);
 
-      const pdfUrl = `${API_BASE_URL}/${type}/${code.trim()}`;
+      const pdfUrl = `${API_ENDPOINTS.VERIFY.BASE}/${type}/${code.trim()}`;
       console.log(`Loading PDF from: ${pdfUrl}`);
       
       const response = await axios.get(pdfUrl, { 
@@ -222,7 +221,7 @@ const VerifyPage = () => {
   };
   
   const handleDownloadPdf = () => {
-    const pdfUrl = `${API_BASE_URL}/${activeTab}/${code.trim()}`;
+    const pdfUrl = `${API_ENDPOINTS.VERIFY.BASE}/${activeTab}/${code.trim()}`;
     const link = document.createElement('a');
     link.href = pdfUrl;
     link.target = '_blank';

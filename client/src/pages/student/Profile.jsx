@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaUser, FaLock, FaEnvelope, FaPhone, FaIdCard, FaBuilding, FaCalendar, FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
+import { API_ENDPOINTS } from '../../config/api';
 
 const Profile = () => {
   const [student, setStudent] = useState(null);
@@ -27,7 +28,7 @@ const Profile = () => {
 
   const fetchStudentData = async (token) => {
     try {
-      const response = await axios.get('http://localhost:5001/api/student-portal/profile', {
+      const response = await axios.get(API_ENDPOINTS.STUDENT.PROFILE, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setStudent(response.data.student);
@@ -60,7 +61,7 @@ const Profile = () => {
 
     try {
       await axios.put(
-        'http://localhost:5001/api/student-portal/change-password',
+        API_ENDPOINTS.STUDENT.CHANGE_PASSWORD,
         {
           currentPassword: passwordData.currentPassword,
           newPassword: passwordData.newPassword

@@ -27,6 +27,15 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5001;
 
+
+
+
+
+// --- Security Configuration ---
+const allowedOrigins = process.env.ALLOWED_ORIGINS 
+  ? process.env.ALLOWED_ORIGINS.split(',')
+  : ['http://localhost:3000', 'http://localhost:5173'];
+
 // CORS configuration
 app.use(cors({
   origin: function (origin, callback) {
@@ -50,15 +59,6 @@ app.use(cors({
     'Accept'
   ],
 }));
-
-
-
-
-
-// --- Security Configuration ---
-const allowedOrigins = process.env.ALLOWED_ORIGINS 
-  ? process.env.ALLOWED_ORIGINS.split(',')
-  : ['http://localhost:3000', 'http://localhost:5173'];
 
 // --- Database Connection ---
 const connectDB = async () => {

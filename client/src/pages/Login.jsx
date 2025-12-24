@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiUser, FiEye, FiEyeOff, FiLock, FiArrowLeft, FiLogIn, FiAlertCircle, FiHome } from 'react-icons/fi';
 
 import logo from '../assets/images/logo.png';
+import { API_ENDPOINTS } from '../config/api';
 
 const LoginPage = () => {
   const [identifier, setIdentifier] = useState(''); // Can be email or student ID
@@ -20,7 +21,7 @@ const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      const response = await axios.post(`${import.meta.env.VITE_APP_BACKEND_URL}/auth/unified-login`, {
+      const response = await axios.post(API_ENDPOINTS.AUTH.LOGIN, {
         identifier, // Send as identifier instead of email
         password,
       });
