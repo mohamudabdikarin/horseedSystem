@@ -20,6 +20,8 @@ import teachersDay from '../assets/images/teachers-day.jpg';
 import depofSciencethumbn from '../assets/images/thumbnail-depOfscience.png';
 import logo from '../assets/images/logo.png';
 import engMohamthumbn from '../assets/images/engMohamed-thumbn.png';
+import  engMohamedvideo from '../assets/videos/academic-excellence.mp4';
+import depsciencevideo from '../assets/videos/science-dep.mp4'
 const LandingPage = () => {
   // Scroll to top state
   const [showScrollTop, setShowScrollTop] = useState(false);
@@ -146,14 +148,14 @@ const LandingPage = () => {
         id: 1,
         title: "Department of Science Study",
         description: "Experience the vibrant community and activities",
-        videoUrl: "../assets/videos/science-dep.mp4", 
+        videoUrl: {depsciencevideo}, 
         thumbnail: depofSciencethumbn
       },
       {
         id: 2,
         title: "Academic Excellence",
         description: "Discover our innovative teaching methods",
-        videoUrl: "../assets/videos/academic-excellence.mp4", // Local video file
+        videoUrl: {engMohamedvideo}, // Local video file
         thumbnail: engMohamthumbn
       }
     ];
