@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaCalendarCheck, FaCalendarTimes, FaPercentage, FaCalendarAlt, FaFilter } from 'react-icons/fa';
 import AnimatedCounter from '../../components/AnimatedCounter';
+import { API_ENDPOINTS } from '../../config/api';
 
 const Attendance = () => {
   const [attendanceData, setAttendanceData] = useState([]);
@@ -32,7 +33,7 @@ const Attendance = () => {
   const fetchAttendanceData = async (token, customDateRange = null) => {
     try {
       setIsLoading(true);
-      let url = 'http://localhost:5001/api/student-portal/my-attendance';
+      let url = API_ENDPOINTS.STUDENT.ATTENDANCE;
       
       // Add date range parameters if provided
       if (customDateRange?.startDate && customDateRange?.endDate) {

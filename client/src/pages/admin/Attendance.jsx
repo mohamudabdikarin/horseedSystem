@@ -14,6 +14,7 @@ import {
   FaSave
 } from 'react-icons/fa';
 import { motion, AnimatePresence } from 'framer-motion';
+import { API_ENDPOINTS } from '../../config/api';
 
 const Attendance = () => {
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
@@ -43,7 +44,7 @@ const Attendance = () => {
   const fetchDepartments = async () => {
     try {
       const token = localStorage.getItem('authToken');
-      const response = await axios.get('http://localhost:5001/api/departments', {
+      const response = await axios.get(API_ENDPOINTS.ADMIN.DEPARTMENTS, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setDepartments(response.data);
@@ -56,7 +57,7 @@ const Attendance = () => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('authToken');
-      const response = await axios.get(`http://localhost:5001/api/attendance/date/${selectedDate}`, {
+      const response = await axios.get(API_ENDPOINTS.ADMIN.ATTENDANCE.DATE(selectedDate), {
         headers: { Authorization: `Bearer ${token}` }
       });
       
@@ -145,7 +146,7 @@ const Attendance = () => {
       const token = localStorage.getItem('authToken');
       const attendanceRecords = Object.values(pendingChanges);
       
-      await axios.post('http://localhost:5001/api/attendance/bulk-mark', {
+      await axios.post(API_ENDPOINTS.ADMIN.ATTENDANCE.BULK_MARK, {
         attendanceRecords,
         date: selectedDate
       }, {

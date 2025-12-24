@@ -13,7 +13,7 @@ import {
 } from 'react-icons/md';
 
 // Reusable NavLink component
-const SidebarLink = ({ to, icon, children, isCollapsed }) => {
+const SidebarLink = ({ to, icon, children, isCollapsed, onClick }) => {
   const baseClasses = "flex items-center px-5 py-3 mx-3 my-1 rounded-lg transition-all duration-300 font-medium relative group overflow-hidden";
   const activeClasses = "bg-primary-700 text-white shadow-md";
   const inactiveClasses = "text-primary-100 hover:bg-primary-800 hover:text-white";
@@ -22,6 +22,7 @@ const SidebarLink = ({ to, icon, children, isCollapsed }) => {
     <NavLink
       to={to}
       end
+      onClick={onClick}
       className={({ isActive }) =>
         `${baseClasses} ${isActive ? activeClasses : inactiveClasses}`
       }
@@ -55,6 +56,14 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
     navigate('/login');
   };
 
+  // Function to close sidebar on mobile when navigation item is clicked
+  const handleNavClick = () => {
+    // Only close on mobile screens (lg breakpoint and below)
+    if (window.innerWidth < 1024) {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <>
       {/* --- Main Sidebar --- */}
@@ -81,13 +90,13 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         {/* Navigation */}
         <nav className="flex-1 py-6 space-y-1 overflow-y-auto overflow-x-hidden">
           {/* Dashboard - Available to all roles */}
-          <SidebarLink to="/admin/dashboard" icon={<MdDashboard />} isCollapsed={!shouldShowContent && !isOpen} end>
+          <SidebarLink to="/admin/dashboard" icon={<MdDashboard />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick} end>
             Dashboard
           </SidebarLink>
           
           {/* Attendance - Available to Admin, SuperAdmin, and AttendanceManager */}
           {['Admin', 'SuperAdmin', 'AttendanceManager'].includes(userRole) && (
-            <SidebarLink to="/admin/attendance" icon={<MdEventAvailable />} isCollapsed={!shouldShowContent && !isOpen}>
+            <SidebarLink to="/admin/attendance" icon={<MdEventAvailable />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
               Attendance
             </SidebarLink>
           )}
@@ -95,13 +104,13 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
           {/* Admin-only sections */}
           {['Admin', 'SuperAdmin'].includes(userRole) && (
             <>
-              <SidebarLink to="/admin/students" icon={<MdPeople />} isCollapsed={!shouldShowContent && !isOpen}>
+              <SidebarLink to="/admin/students" icon={<MdPeople />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
                 Students
               </SidebarLink>
-              <SidebarLink to="/admin/departments" icon={<MdBusiness />} isCollapsed={!shouldShowContent && !isOpen}>
+              <SidebarLink to="/admin/departments" icon={<MdBusiness />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
                 Departments
               </SidebarLink>
-              <SidebarLink to="/admin/courses" icon={<MdMenuBook />} isCollapsed={!shouldShowContent && !isOpen}>
+              <SidebarLink to="/admin/courses" icon={<MdMenuBook />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
                 Courses
               </SidebarLink>
             </>
@@ -114,7 +123,7 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
               <p className={`px-6 mb-2 text-xs font-semibold text-primary-400 uppercase tracking-wider transition-all duration-300 overflow-hidden ${shouldShowContent || isOpen ? 'opacity-100 max-h-8' : 'opacity-0 max-h-0'}`}>
                 Administration
               </p>
-              <SidebarLink to="/admin/manage-admins" icon={<MdAdminPanelSettings />} isCollapsed={!shouldShowContent && !isOpen}>
+              <SidebarLink to="/admin/manage-admins" icon={<MdAdminPanelSettings />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
                 Manage Admins
               </SidebarLink>
             </>

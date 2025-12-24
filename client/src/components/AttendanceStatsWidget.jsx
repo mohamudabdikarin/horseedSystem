@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FaUserCheck, FaUserTimes, FaCalendarAlt } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
+import { API_ENDPOINTS } from '../config/api';
 
 const AttendanceStatsWidget = () => {
   const [todayStats, setTodayStats] = useState(null);
@@ -16,7 +17,7 @@ const AttendanceStatsWidget = () => {
       const token = localStorage.getItem('authToken');
       const today = new Date().toISOString().split('T')[0];
       
-      const response = await axios.get(`http://localhost:5001/api/attendance/date/${today}`, {
+      const response = await axios.get(API_ENDPOINTS.ADMIN.ATTENDANCE.DATE(today), {
         headers: { Authorization: `Bearer ${token}` }
       });
       

@@ -11,7 +11,7 @@ import {
 } from 'react-icons/md';
 
 // Reusable NavLink component
-const SidebarLink = ({ to, icon, children, isCollapsed }) => {
+const SidebarLink = ({ to, icon, children, isCollapsed, onClick }) => {
   const baseClasses = "flex items-center px-5 py-3 mx-3 my-1 rounded-lg transition-all duration-300 font-medium relative group overflow-hidden";
   const activeClasses = "bg-primary-700 text-white shadow-md";
   const inactiveClasses = "text-primary-100 hover:bg-primary-800 hover:text-white";
@@ -20,6 +20,7 @@ const SidebarLink = ({ to, icon, children, isCollapsed }) => {
     <NavLink
       to={to}
       end
+      onClick={onClick}
       className={({ isActive }) =>
         `${baseClasses} ${isActive ? activeClasses : inactiveClasses}`
       }
@@ -52,6 +53,14 @@ const StudentSidebar = ({ isOpen, setIsOpen }) => {
     navigate('/login');
   };
 
+  // Function to close sidebar on mobile when navigation item is clicked
+  const handleNavClick = () => {
+    // Only close on mobile screens (lg breakpoint and below)
+    if (window.innerWidth < 1024) {
+      setIsOpen(false);
+    }
+  };
+
   return (
     <>
       {/* --- Main Sidebar --- */}
@@ -77,22 +86,22 @@ const StudentSidebar = ({ isOpen, setIsOpen }) => {
 
         {/* Navigation */}
         <nav className="flex-1 py-6 space-y-1 overflow-y-auto overflow-x-hidden">
-          <SidebarLink to="/student/dashboard" icon={<MdDashboard />} isCollapsed={!shouldShowContent && !isOpen}>
+          <SidebarLink to="/student/dashboard" icon={<MdDashboard />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
             Dashboard
           </SidebarLink>
-          <SidebarLink to="/student/profile" icon={<MdPerson />} isCollapsed={!shouldShowContent && !isOpen}>
+          <SidebarLink to="/student/profile" icon={<MdPerson />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
             Profile
           </SidebarLink>
-          <SidebarLink to="/student/courses" icon={<MdMenuBook />} isCollapsed={!shouldShowContent && !isOpen}>
+          <SidebarLink to="/student/courses" icon={<MdMenuBook />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
             Courses
           </SidebarLink>
-          <SidebarLink to="/student/grades" icon={<MdGrade />} isCollapsed={!shouldShowContent && !isOpen}>
+          <SidebarLink to="/student/grades" icon={<MdGrade />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
             Grades
           </SidebarLink>
-          <SidebarLink to="/student/attendance" icon={<MdEventAvailable />} isCollapsed={!shouldShowContent && !isOpen}>
+          <SidebarLink to="/student/attendance" icon={<MdEventAvailable />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
             Attendance
           </SidebarLink>
-          <SidebarLink to="/student/documents" icon={<MdDescription />} isCollapsed={!shouldShowContent && !isOpen}>
+          <SidebarLink to="/student/documents" icon={<MdDescription />} isCollapsed={!shouldShowContent && !isOpen} onClick={handleNavClick}>
             Documents
           </SidebarLink>
         </nav>

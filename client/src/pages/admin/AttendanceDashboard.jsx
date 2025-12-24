@@ -10,6 +10,7 @@ import {
   FaClock
 } from 'react-icons/fa';
 import AnimatedCounter from '../../components/AnimatedCounter';
+import { API_ENDPOINTS } from '../../config/api';
 
 const AttendanceDashboard = () => {
   const [todayStats, setTodayStats] = useState(null);
@@ -26,14 +27,14 @@ const AttendanceDashboard = () => {
       const today = new Date().toISOString().split('T')[0];
       
       // Get today's attendance
-      const todayResponse = await axios.get(`http://localhost:5001/api/attendance/date/${today}`, {
+      const todayResponse = await axios.get(API_ENDPOINTS.ADMIN.ATTENDANCE.DATE(today), {
         headers: { Authorization: `Bearer ${token}` }
       });
       
       // Get weekly stats
       const weekStart = new Date();
       weekStart.setDate(weekStart.getDate() - 7);
-      const weeklyResponse = await axios.get(`http://localhost:5001/api/attendance/stats`, {
+      const weeklyResponse = await axios.get(API_ENDPOINTS.ADMIN.ATTENDANCE.STATS, {
         params: {
           startDate: weekStart.toISOString().split('T')[0],
           endDate: today

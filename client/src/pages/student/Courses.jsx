@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaBook, FaCheckCircle, FaTimesCircle, FaGraduationCap } from 'react-icons/fa';
+import { API_ENDPOINTS } from '../../config/api';
 
 const Courses = () => {
   const [grades, setGrades] = useState([]);
@@ -20,7 +21,7 @@ const Courses = () => {
 
   const fetchGrades = async (token) => {
     try {
-      const response = await axios.get('http://localhost:5001/api/student-portal/my-grades', {
+      const response = await axios.get(API_ENDPOINTS.STUDENT.GRADES, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setGrades(response.data.grades);

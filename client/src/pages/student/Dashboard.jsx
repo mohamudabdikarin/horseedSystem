@@ -3,6 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { MdMenuBook, MdTrendingUp, MdCardMembership, MdSchool } from 'react-icons/md';
 import AnimatedCounter from '../../components/AnimatedCounter';
+import { API_ENDPOINTS } from '../../config/api';
 
 const Dashboard = () => {
   const [student, setStudent] = useState(null);
@@ -24,10 +25,10 @@ const Dashboard = () => {
     try {
       // Fetch both student data and grades in parallel
       const [profileResponse, gradesResponse] = await Promise.all([
-        axios.get('http://localhost:5001/api/student-portal/profile', {
+        axios.get(API_ENDPOINTS.STUDENT.PROFILE, {
           headers: { Authorization: `Bearer ${token}` },
         }),
-        axios.get('http://localhost:5001/api/student-portal/my-grades', {
+        axios.get(API_ENDPOINTS.STUDENT.GRADES, {
           headers: { Authorization: `Bearer ${token}` },
         })
       ]);
