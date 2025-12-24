@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaGraduationCap, FaBook, FaAward, FaChartLine } from 'react-icons/fa';
 import { API_ENDPOINTS } from '../../config/api';
-import { FaChartLine, FaTrophy, FaAward, FaMedal } from 'react-icons/fa';
+import {FaTrophy, FaMedal } from 'react-icons/fa';
 
 const Grades = () => {
   const [grades, setGrades] = useState([]);

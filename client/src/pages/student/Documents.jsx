@@ -3,7 +3,7 @@ import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { FaDownload, FaCertificate, FaFileAlt, FaEye } from 'react-icons/fa';
 import { API_ENDPOINTS } from '../../config/api';
-import { FaCertificate, FaFileAlt, FaDownload, FaLock, FaInfoCircle, FaCheckCircle, FaEye } from 'react-icons/fa';
+import {FaLock, FaInfoCircle, FaCheckCircle} from 'react-icons/fa';
 import { toast } from 'sonner';
 
 const Documents = () => {
