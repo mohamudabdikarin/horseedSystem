@@ -17,6 +17,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { API_ENDPOINTS } from '../../config/api';
 
 const Attendance = () => {
+  console.log('🎯 Attendance component loaded!');
+  
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
   const [attendanceData, setAttendanceData] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
@@ -42,18 +44,22 @@ const Attendance = () => {
 
 
   const fetchDepartments = async () => {
+    console.log('🏢 fetchDepartments called');
     try {
       const token = localStorage.getItem('authToken');
+      console.log('📡 Making API call to:', API_ENDPOINTS.ADMIN.DEPARTMENTS);
       const response = await axios.get(API_ENDPOINTS.ADMIN.DEPARTMENTS, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      console.log('✅ Departments response:', response.data);
       setDepartments(response.data);
     } catch (error) {
-      console.error('Failed to fetch departments:', error);
+      console.error('❌ Failed to fetch departments:', error);
     }
   };
 
   const fetchAttendanceData = async () => {
+    console.log('🔄 fetchAttendanceData called for date:', selectedDate);
     setIsLoading(true);
     try {
       const token = localStorage.getItem('authToken');
@@ -62,12 +68,12 @@ const Attendance = () => {
         return;
       }
 
-      console.log('Fetching attendance for date:', selectedDate);
+      console.log('📡 Making API call to:', API_ENDPOINTS.ADMIN.ATTENDANCE.DATE(selectedDate));
       const response = await axios.get(API_ENDPOINTS.ADMIN.ATTENDANCE.DATE(selectedDate), {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      console.log('Attendance response:', response.data);
+      console.log('✅ Attendance response:', response.data);
       
       setAttendanceData(response.data.attendanceData || []);
       setStats({
@@ -77,7 +83,7 @@ const Attendance = () => {
         unmarkedCount: (response.data.totalStudents || 0) - (response.data.presentCount || 0) - (response.data.absentCount || 0)
       });
     } catch (error) {
-      console.error('Fetch attendance error:', error);
+      console.error('❌ Fetch attendance error:', error);
       if (error.response?.status === 401) {
         toast.error('Authentication failed. Please login again.');
         // Optionally redirect to login
