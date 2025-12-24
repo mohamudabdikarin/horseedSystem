@@ -3,7 +3,7 @@ import Student from '../models/Student.js';
 import User from '../models/User.js';
 
 // @desc    Get attendance for a specific date
-// @route   GET /api/attendance/:date
+// @route   GET /api/attendance/date/:date
 // @access  Private (Admin)
 export const getAttendanceByDate = async (req, res) => {
   try {
@@ -11,8 +11,16 @@ export const getAttendanceByDate = async (req, res) => {
     const { department } = req.query; // Optional department filter
     console.log('Fetching attendance for date:', date, 'department:', department);
     
+    // Validate date parameter
+    if (!date) {
+      return res.status(400).json({ message: 'Date parameter is required' });
+    }
+    
     // Parse the date and set to start of day
     const targetDate = new Date(date);
+    if (isNaN(targetDate.getTime())) {
+      return res.status(400).json({ message: 'Invalid date format. Use YYYY-MM-DD' });
+    }
     targetDate.setHours(0, 0, 0, 0);
     console.log('Target date:', targetDate);
     
@@ -28,6 +36,17 @@ export const getAttendanceByDate = async (req, res) => {
       .sort({ name: 1 });
     console.log('Found students:', students.length);
     
+    // If no students found, return empty data
+    if (students.length === 0) {
+      return res.json({
+        date: targetDate,
+        attendanceData: [],
+        totalStudents: 0,
+        presentCount: 0,
+        absentCount: 0
+      });
+    }
+    
     // Get attendance records for this date
     const attendanceRecords = await Attendance.find({ date: targetDate })
       .populate('student', 'studentId name')
@@ -37,7 +56,9 @@ export const getAttendanceByDate = async (req, res) => {
     // Create a map for quick lookup
     const attendanceMap = {};
     attendanceRecords.forEach(record => {
-      attendanceMap[record.student._id.toString()] = record;
+      if (record.student && record.student._id) {
+        attendanceMap[record.student._id.toString()] = record;
+      }
     });
     
     // Combine student data with attendance status
@@ -51,17 +72,23 @@ export const getAttendanceByDate = async (req, res) => {
       attendance: attendanceMap[student._id.toString()] || null
     }));
     
+    const presentCount = attendanceRecords.filter(r => r.status === 'present').length;
+    const absentCount = attendanceRecords.filter(r => r.status === 'absent').length;
+    
     res.json({
       date: targetDate,
       attendanceData,
       totalStudents: students.length,
-      presentCount: attendanceRecords.filter(r => r.status === 'present').length,
-      absentCount: attendanceRecords.filter(r => r.status === 'absent').length
+      presentCount,
+      absentCount
     });
     
   } catch (error) {
     console.error('Get Attendance Error:', error);
-    res.status(500).json({ message: 'Server Error', error: error.message });
+    res.status(500).json({ 
+      message: 'Failed to fetch attendance data', 
+      error: process.env.NODE_ENV === 'development' ? error.message : 'Internal server error'
+    });
   }
 };
 

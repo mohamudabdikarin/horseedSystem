@@ -8,6 +8,7 @@ import {
   deleteAttendanceRecord
 } from '../controllers/attendanceController.js';
 import attendanceAuthMiddleware from '../middleware/attendanceAuthMiddleware.js';
+import Student from '../models/Student.js';
 
 const router = express.Router();
 
@@ -16,6 +17,20 @@ router.use(attendanceAuthMiddleware);
 
 // Get attendance for a specific date
 router.get('/date/:date', getAttendanceByDate);
+
+// Debug endpoint to check students
+router.get('/debug/students', async (req, res) => {
+  try {
+    const students = await Student.find({ status: 'Active' }).populate('department', 'name');
+    res.json({
+      message: 'Debug: Active students',
+      count: students.length,
+      students: students.slice(0, 5) // Return first 5 for debugging
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Debug error', error: error.message });
+  }
+});
 
 // Mark attendance
 router.post('/mark', markAttendance);

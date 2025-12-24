@@ -57,20 +57,44 @@ const Attendance = () => {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('authToken');
+      if (!token) {
+        toast.error('Authentication token not found. Please login again.');
+        return;
+      }
+
+      console.log('Fetching attendance for date:', selectedDate);
       const response = await axios.get(API_ENDPOINTS.ADMIN.ATTENDANCE.DATE(selectedDate), {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      setAttendanceData(response.data.attendanceData);
+      console.log('Attendance response:', response.data);
+      
+      setAttendanceData(response.data.attendanceData || []);
       setStats({
-        totalStudents: response.data.totalStudents,
-        presentCount: response.data.presentCount,
-        absentCount: response.data.absentCount,
-        unmarkedCount: response.data.totalStudents - response.data.presentCount - response.data.absentCount
+        totalStudents: response.data.totalStudents || 0,
+        presentCount: response.data.presentCount || 0,
+        absentCount: response.data.absentCount || 0,
+        unmarkedCount: (response.data.totalStudents || 0) - (response.data.presentCount || 0) - (response.data.absentCount || 0)
       });
     } catch (error) {
-      toast.error('Failed to fetch attendance data');
       console.error('Fetch attendance error:', error);
+      if (error.response?.status === 401) {
+        toast.error('Authentication failed. Please login again.');
+        // Optionally redirect to login
+      } else if (error.response?.status === 403) {
+        toast.error('Access denied. You do not have permission to view attendance.');
+      } else {
+        toast.error(error.response?.data?.message || 'Failed to fetch attendance data');
+      }
+      
+      // Set empty data on error
+      setAttendanceData([]);
+      setStats({
+        totalStudents: 0,
+        presentCount: 0,
+        absentCount: 0,
+        unmarkedCount: 0
+      });
     } finally {
       setIsLoading(false);
     }

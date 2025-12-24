@@ -33,8 +33,10 @@ const PORT = process.env.PORT || 5001;
 
 // --- Security Configuration ---
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
-  ? process.env.ALLOWED_ORIGINS.split(',')
+  ? process.env.ALLOWED_ORIGINS.split(',').map(origin => origin.trim())
   : ['http://localhost:3000', 'http://localhost:5173'];
+
+console.log('Allowed CORS origins:', allowedOrigins);
 
 // CORS configuration
 app.use(cors({
@@ -45,6 +47,7 @@ app.use(cors({
     if (allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
+      console.log('CORS blocked origin:', origin);
       callback(new Error('Not allowed by CORS'));
     }
   },
