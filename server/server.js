@@ -24,6 +24,9 @@ import attendanceRoutes from './routes/attendance.js';
 
 dotenv.config();
 
+const app = express();
+const PORT = process.env.PORT || 5001;
+
 // CORS configuration
 app.use(cors({
   origin: function (origin, callback) {
@@ -50,8 +53,7 @@ app.use(cors({
 
 
 
-const app = express();
-const PORT = process.env.PORT || 5001;
+
 
 // --- Security Configuration ---
 const allowedOrigins = process.env.ALLOWED_ORIGINS 
