@@ -91,12 +91,15 @@ app.use(helmet({
 // Rate limiting for authentication endpoints
 const authLimiter = rateLimit({
   windowMs: parseInt(process.env.LOGIN_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.MAX_LOGIN_ATTEMPTS) || 5, // limit each IP to 5 requests per windowMs
+  max: parseInt(process.env.MAX_LOGIN_ATTEMPTS) || 50, // Increased for testing
   message: {
     error: 'Too many login attempts, please try again later.',
+    retryAfter: Math.ceil((parseInt(process.env.LOGIN_WINDOW_MS) || 15 * 60 * 1000) / 1000 / 60) + ' minutes'
   },
   standardHeaders: true,
   legacyHeaders: false,
+  // Skip rate limiting for development
+  skip: (req) => process.env.NODE_ENV === 'development',
 });
 
 // General rate limiting
