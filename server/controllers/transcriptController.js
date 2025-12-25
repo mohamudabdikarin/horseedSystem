@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import Student from '../models/Student.js';
 import Grade from '../models/Grade.js';
+import { findChromeExecutable } from '../scripts/find-chrome.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -80,12 +81,19 @@ const getBrowserInstance = async () => {
     return null;
   }
 
+  // Find Chrome executable using our robust detection
+  const chromeExecutable = await findChromeExecutable();
+  
+  if (!chromeExecutable) {
+    console.warn('No Chrome executable found, falling back to PDF-lib');
+    return null;
+  }
+
   // If we don't have enough browsers in the pool, create one
   if (browserPool.length < MAX_BROWSER_INSTANCES) {
-    const browser = await puppeteer.launch({
+    const launchOptions = {
       headless: 'new',
-      // Render-specific configuration
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || puppeteer.executablePath(),
+      executablePath: chromeExecutable,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -115,7 +123,9 @@ const getBrowserInstance = async () => {
         '--disable-default-apps',
         '--disable-sync'
       ]
-    });
+    };
+
+    const browser = await puppeteer.launch(launchOptions);
     browserPool.push(browser);
     return browser;
   }
@@ -127,10 +137,9 @@ const getBrowserInstance = async () => {
   // Check if browser is still connected
   if (!browser.isConnected()) {
     // Replace disconnected browser
-    const newBrowser = await puppeteer.launch({
+    const launchOptions = {
       headless: 'new',
-      // Render-specific configuration
-      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || puppeteer.executablePath(),
+      executablePath: chromeExecutable,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -160,7 +169,9 @@ const getBrowserInstance = async () => {
         '--disable-default-apps',
         '--disable-sync'
       ]
-    });
+    };
+
+    const newBrowser = await puppeteer.launch(launchOptions);
     browserPool[currentBrowserIndex - 1] = newBrowser;
     return newBrowser;
   }
