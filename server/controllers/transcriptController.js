@@ -17,22 +17,27 @@ let cachedHeaderImage = null;
 const loadTemplate = async () => {
   if (!cachedHtmlTemplate) {
     console.log('Loading and caching HTML template...');
-    cachedHtmlTemplate = await fs.readFile(transcriptTemplatePath, 'utf-8');
-    
-    // Pre-process template for faster replacements
-    cachedHtmlTemplate = cachedHtmlTemplate
-      .replace(/\s+/g, ' ') // Minimize whitespace
-      .trim();
-    
-    // Also cache the header image
-    const headerImagePath = path.join(__dirname, '..', 'templates', 'header.png');
     try {
-      const headerImageBuffer = await fs.readFile(headerImagePath);
-      cachedHeaderImage = `data:image/png;base64,${headerImageBuffer.toString('base64')}`;
-      console.log('Header image cached successfully');
+      cachedHtmlTemplate = await fs.readFile(transcriptTemplatePath, 'utf-8');
+      
+      // Pre-process template for faster replacements
+      cachedHtmlTemplate = cachedHtmlTemplate
+        .replace(/\s+/g, ' ') // Minimize whitespace
+        .trim();
+      
+      // Also cache the header image
+      const headerImagePath = path.join(__dirname, '..', 'templates', 'header.png');
+      try {
+        const headerImageBuffer = await fs.readFile(headerImagePath);
+        cachedHeaderImage = `data:image/png;base64,${headerImageBuffer.toString('base64')}`;
+        console.log('Header image cached successfully');
+      } catch (error) {
+        console.warn('Header image not found, using placeholder');
+        cachedHeaderImage = null;
+      }
     } catch (error) {
-      console.warn('Header image not found, using placeholder');
-      cachedHeaderImage = null;
+      console.error('Failed to load HTML template:', error);
+      throw new Error(`Template loading failed: ${error.message}`);
     }
   }
   return cachedHtmlTemplate;
@@ -563,29 +568,19 @@ export const generateSimpleTranscript = async (req, res) => {
 };
 
 // Graceful shutdown - close all browsers in pool
-process.on('SIGINT', async () => {
-  console.log('Closing browser pool...');
-  await Promise.all(browserPool.map(browser => browser.close().catch(console.error)));
+const gracefulShutdown = async (signal) => {
+  console.log(`Received ${signal}, closing browser pool...`);
+  try {
+    await Promise.all(browserPool.map(browser => 
+      browser.close().catch(err => console.error('Error closing browser:', err))
+    ));
+    browserPool = [];
+    console.log('Browser pool closed successfully');
+  } catch (error) {
+    console.error('Error during shutdown:', error);
+  }
   process.exit(0);
-});
+};
 
-process.on('SIGTERM', async () => {
-  console.log('Closing browser pool...');
-  await Promise.all(browserPool.map(browser => browser.close().catch(console.error)));
-  process.exit(0);
-});
-
-
-
-// Graceful shutdown - close all browsers in pool
-process.on('SIGINT', async () => {
-  console.log('Closing browser pool...');
-  await Promise.all(browserPool.map(browser => browser.close().catch(console.error)));
-  process.exit(0);
-});
-
-process.on('SIGTERM', async () => {
-  console.log('Closing browser pool...');
-  await Promise.all(browserPool.map(browser => browser.close().catch(console.error)));
-  process.exit(0);
-});
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
