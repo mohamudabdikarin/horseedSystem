@@ -9,7 +9,9 @@
     "dev": "nodemon server.js",
     "seed": "node scripts/seedData.js",
     "clear": "node scripts/clearData.js",
-    "reset": "node scripts/clearData.js && node scripts/seedData.js"
+    "reset": "node scripts/clearData.js && node scripts/seedData.js",
+    "postinstall": "npx puppeteer browsers install chrome",
+    "build": "npx puppeteer browsers install chrome"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

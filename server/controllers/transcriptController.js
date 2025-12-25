@@ -84,6 +84,8 @@ const getBrowserInstance = async () => {
   if (browserPool.length < MAX_BROWSER_INSTANCES) {
     const browser = await puppeteer.launch({
       headless: 'new',
+      // Render-specific configuration
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || puppeteer.executablePath(),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -105,7 +107,13 @@ const getBrowserInstance = async () => {
         '--high-dpi-support=1',
         '--force-color-profile=srgb',
         '--disable-lcd-text',
-        '--disable-font-subpixel-positioning'
+        '--disable-font-subpixel-positioning',
+        // Additional Render compatibility flags
+        '--single-process',
+        '--no-zygote',
+        '--disable-background-networking',
+        '--disable-default-apps',
+        '--disable-sync'
       ]
     });
     browserPool.push(browser);
@@ -121,6 +129,8 @@ const getBrowserInstance = async () => {
     // Replace disconnected browser
     const newBrowser = await puppeteer.launch({
       headless: 'new',
+      // Render-specific configuration
+      executablePath: process.env.PUPPETEER_EXECUTABLE_PATH || puppeteer.executablePath(),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -142,7 +152,13 @@ const getBrowserInstance = async () => {
         '--high-dpi-support=1',
         '--force-color-profile=srgb',
         '--disable-lcd-text',
-        '--disable-font-subpixel-positioning'
+        '--disable-font-subpixel-positioning',
+        // Additional Render compatibility flags
+        '--single-process',
+        '--no-zygote',
+        '--disable-background-networking',
+        '--disable-default-apps',
+        '--disable-sync'
       ]
     });
     browserPool[currentBrowserIndex - 1] = newBrowser;
