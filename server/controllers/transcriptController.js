@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import htmlPdf from 'html-pdf-node';
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -7,6 +7,36 @@ import Grade from '../models/Grade.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const transcriptTemplatePath = path.join(__dirname, '..', 'templates', 'transcript.html');
+
+// Cache the HTML template for better performance
+let cachedHtmlTemplate = null;
+let cachedHeaderImage = null;
+
+// Optimized template loading with better caching
+const loadTemplate = async () => {
+  if (!cachedHtmlTemplate) {
+    console.log('📄 Loading and caching HTML template...');
+    try {
+      cachedHtmlTemplate = await fs.readFile(transcriptTemplatePath, 'utf-8');
+      
+      // Also cache the header image
+      const headerImagePath = path.join(__dirname, '..', 'templates', 'header.png');
+      try {
+        const headerImageBuffer = await fs.readFile(headerImagePath);
+        cachedHeaderImage = `data:image/png;base64,${headerImageBuffer.toString('base64')}`;
+        console.log('📸 Header image cached successfully');
+      } catch (error) {
+        console.warn('⚠️ Header image not found, using placeholder');
+        cachedHeaderImage = null;
+      }
+    } catch (error) {
+      console.error('❌ Failed to load HTML template:', error);
+      throw new Error(`Template loading failed: ${error.message}`);
+    }
+  }
+  return cachedHtmlTemplate;
+};
 
 // --- Helper Function: Grade Calculation ---
 const getGradeLetter = (mark) => {
@@ -29,283 +59,36 @@ const getGpaPoint = (gradeLetter) => {
   }
 };
 
-// Enhanced PDF generation using PDF-lib with better styling
-const generateEnhancedPdf = async (student, grades) => {
-  console.log('📄 Generating enhanced PDF transcript...');
+// Generate PDF from HTML template using html-pdf-node
+const generatePdfFromHtml = async (htmlContent) => {
+  console.log('🔄 Converting HTML to PDF...');
   
-  // Create PDF document
-  const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([595, 842]); // A4 size
+  const options = {
+    format: 'A4',
+    printBackground: true,
+    margin: {
+      top: '10mm',
+      right: '10mm',
+      bottom: '10mm',
+      left: '10mm'
+    },
+    preferCSSPageSize: true,
+    displayHeaderFooter: false,
+    // High quality settings
+    quality: 100,
+    type: 'pdf',
+    timeout: 30000
+  };
+
+  const file = { content: htmlContent };
   
-  // Load fonts
-  const font = await pdfDoc.embedFont(StandardFonts.TimesRoman);
-  const boldFont = await pdfDoc.embedFont(StandardFonts.TimesRomanBold);
-  const italicFont = await pdfDoc.embedFont(StandardFonts.TimesRomanItalic);
-  
-  // Calculate totals and GPA
-  let totalMarks = 0;
-  let totalGpaPoints = 0;
-  grades.forEach(g => { 
-    totalMarks += g.mark;
-    const gradeLetter = getGradeLetter(g.mark);
-    totalGpaPoints += getGpaPoint(gradeLetter);
-  });
-  
-  const averageMark = grades.length > 0 ? (totalMarks / grades.length) : 0;
-  const finalGradeLetter = getGradeLetter(averageMark);
-  const gpa = grades.length > 0 ? (totalGpaPoints / grades.length).toFixed(2) : '0.00';
-  
-  // Colors
-  const headerColor = rgb(0.1, 0.2, 0.5); // Dark blue
-  const accentColor = rgb(0.2, 0.4, 0.7); // Medium blue
-  const textColor = rgb(0, 0, 0); // Black
-  const lightGray = rgb(0.9, 0.9, 0.9);
-  
-  let yPosition = 800;
-  
-  // Header section with better styling
-  page.drawRectangle({
-    x: 50,
-    y: yPosition - 10,
-    width: 495,
-    height: 60,
-    color: lightGray,
-  });
-  
-  // Institution name
-  page.drawText('HORSEED INTERNATIONAL UNIVERSITY', {
-    x: 150,
-    y: yPosition + 25,
-    size: 18,
-    font: boldFont,
-    color: headerColor,
-  });
-  
-  // Title
-  page.drawText('OFFICIAL ACADEMIC TRANSCRIPT', {
-    x: 180,
-    y: yPosition,
-    size: 16,
-    font: boldFont,
-    color: headerColor,
-  });
-  
-  yPosition -= 80;
-  
-  // Student Information Section
-  page.drawText('STUDENT INFORMATION', {
-    x: 50,
-    y: yPosition,
-    size: 14,
-    font: boldFont,
-    color: accentColor,
-  });
-  
-  // Draw underline
-  page.drawLine({
-    start: { x: 50, y: yPosition - 5 },
-    end: { x: 250, y: yPosition - 5 },
-    thickness: 2,
-    color: accentColor,
-  });
-  
-  yPosition -= 25;
-  
-  // Student details in two columns
-  const leftColumn = 70;
-  const rightColumn = 320;
-  
-  page.drawText('Full Name:', { x: leftColumn, y: yPosition, size: 11, font: boldFont, color: textColor });
-  page.drawText(student.name, { x: leftColumn + 80, y: yPosition, size: 11, font: font, color: textColor });
-  
-  page.drawText('Student ID:', { x: rightColumn, y: yPosition, size: 11, font: boldFont, color: textColor });
-  page.drawText(student.studentId || 'N/A', { x: rightColumn + 80, y: yPosition, size: 11, font: font, color: textColor });
-  
-  yPosition -= 20;
-  
-  page.drawText('Faculty:', { x: leftColumn, y: yPosition, size: 11, font: boldFont, color: textColor });
-  page.drawText(student.department.name, { x: leftColumn + 80, y: yPosition, size: 11, font: font, color: textColor });
-  
-  page.drawText('Batch:', { x: rightColumn, y: yPosition, size: 11, font: boldFont, color: textColor });
-  page.drawText(student.batch || 'N/A', { x: rightColumn + 80, y: yPosition, size: 11, font: font, color: textColor });
-  
-  yPosition -= 20;
-  
-  page.drawText('Department:', { x: leftColumn, y: yPosition, size: 11, font: boldFont, color: textColor });
-  page.drawText(student.department.diplomaName, { x: leftColumn + 80, y: yPosition, size: 11, font: font, color: textColor });
-  
-  page.drawText('Issue Date:', { x: rightColumn, y: yPosition, size: 11, font: boldFont, color: textColor });
-  page.drawText(new Date().toLocaleDateString('en-US', { 
-    year: 'numeric', 
-    month: 'long', 
-    day: 'numeric' 
-  }), { x: rightColumn + 80, y: yPosition, size: 11, font: font, color: textColor });
-  
-  yPosition -= 40;
-  
-  // Academic Record Section
-  page.drawText('ACADEMIC RECORD', {
-    x: 50,
-    y: yPosition,
-    size: 14,
-    font: boldFont,
-    color: accentColor,
-  });
-  
-  // Draw underline
-  page.drawLine({
-    start: { x: 50, y: yPosition - 5 },
-    end: { x: 200, y: yPosition - 5 },
-    thickness: 2,
-    color: accentColor,
-  });
-  
-  yPosition -= 30;
-  
-  // Table header with background
-  const tableTop = yPosition;
-  page.drawRectangle({
-    x: 50,
-    y: tableTop - 20,
-    width: 495,
-    height: 25,
-    color: lightGray,
-  });
-  
-  // Table headers
-  page.drawText('No.', { x: 60, y: tableTop - 10, size: 11, font: boldFont, color: textColor });
-  page.drawText('Course Name', { x: 100, y: tableTop - 10, size: 11, font: boldFont, color: textColor });
-  page.drawText('Credits', { x: 350, y: tableTop - 10, size: 11, font: boldFont, color: textColor });
-  page.drawText('Marks', { x: 420, y: tableTop - 10, size: 11, font: boldFont, color: textColor });
-  page.drawText('Grade', { x: 480, y: tableTop - 10, size: 11, font: boldFont, color: textColor });
-  
-  yPosition -= 25;
-  
-  // Table border
-  page.drawRectangle({
-    x: 50,
-    y: yPosition - (grades.length * 20) - 5,
-    width: 495,
-    height: (grades.length * 20) + 30,
-    borderColor: rgb(0.5, 0.5, 0.5),
-    borderWidth: 1,
-  });
-  
-  // Course rows
-  grades.forEach((grade, index) => {
-    if (yPosition < 100) return; // Stop if we run out of space
-    
-    const gradeLetter = getGradeLetter(grade.mark);
-    const rowColor = index % 2 === 0 ? rgb(1, 1, 1) : rgb(0.98, 0.98, 0.98);
-    
-    // Alternate row background
-    page.drawRectangle({
-      x: 50,
-      y: yPosition - 15,
-      width: 495,
-      height: 20,
-      color: rowColor,
-    });
-    
-    page.drawText(`${index + 1}`, { x: 60, y: yPosition - 5, size: 10, font: font, color: textColor });
-    
-    // Truncate long course names
-    const courseName = grade.course.name.length > 30 ? 
-      grade.course.name.substring(0, 30) + '...' : 
-      grade.course.name;
-    page.drawText(courseName, { x: 100, y: yPosition - 5, size: 10, font: font, color: textColor });
-    
-    page.drawText('3', { x: 360, y: yPosition - 5, size: 10, font: font, color: textColor }); // Default credits
-    page.drawText(`${grade.mark}`, { x: 430, y: yPosition - 5, size: 10, font: font, color: textColor });
-    page.drawText(gradeLetter, { x: 490, y: yPosition - 5, size: 10, font: boldFont, color: textColor });
-    
-    yPosition -= 20;
-  });
-  
-  yPosition -= 30;
-  
-  // Summary Section
-  page.drawRectangle({
-    x: 300,
-    y: yPosition - 80,
-    width: 245,
-    height: 90,
-    color: lightGray,
-    borderColor: accentColor,
-    borderWidth: 2,
-  });
-  
-  page.drawText('ACADEMIC SUMMARY', {
-    x: 320,
-    y: yPosition - 10,
-    size: 12,
-    font: boldFont,
-    color: accentColor,
-  });
-  
-  yPosition -= 30;
-  
-  page.drawText(`Total Courses: ${grades.length}`, { x: 320, y: yPosition, size: 11, font: boldFont, color: textColor });
-  yPosition -= 15;
-  page.drawText(`Total Marks: ${totalMarks}`, { x: 320, y: yPosition, size: 11, font: boldFont, color: textColor });
-  yPosition -= 15;
-  page.drawText(`Average: ${Math.round(averageMark)}%`, { x: 320, y: yPosition, size: 11, font: boldFont, color: textColor });
-  yPosition -= 15;
-  page.drawText(`Final Grade: ${finalGradeLetter}`, { x: 320, y: yPosition, size: 12, font: boldFont, color: headerColor });
-  yPosition -= 15;
-  page.drawText(`GPA: ${gpa}/4.0`, { x: 320, y: yPosition, size: 12, font: boldFont, color: headerColor });
-  
-  // Footer with signatures
-  yPosition = 120;
-  
-  page.drawText('CERTIFICATION', {
-    x: 50,
-    y: yPosition,
-    size: 12,
-    font: boldFont,
-    color: accentColor,
-  });
-  
-  yPosition -= 20;
-  
-  page.drawText('This is to certify that the above information is true and correct as per university records.', {
-    x: 50,
-    y: yPosition,
-    size: 10,
-    font: italicFont,
-    color: textColor,
-  });
-  
-  yPosition -= 40;
-  
-  // Signature lines
-  page.drawLine({
-    start: { x: 80, y: yPosition },
-    end: { x: 200, y: yPosition },
-    thickness: 1,
-    color: textColor,
-  });
-  
-  page.drawLine({
-    start: { x: 350, y: yPosition },
-    end: { x: 470, y: yPosition },
-    thickness: 1,
-    color: textColor,
-  });
-  
-  yPosition -= 15;
-  
-  page.drawText('Academic Officer', { x: 100, y: yPosition, size: 10, font: boldFont, color: textColor });
-  page.drawText(`Dean of ${student.department.name}`, { x: 360, y: yPosition, size: 10, font: boldFont, color: textColor });
-  
-  yPosition -= 10;
-  
-  page.drawText(student.department.academicOfficer || '', { x: 100, y: yPosition, size: 9, font: font, color: textColor });
-  page.drawText(student.department.dean || '', { x: 360, y: yPosition, size: 9, font: font, color: textColor });
-  
-  // Generate PDF
-  const pdfBytes = await pdfDoc.save();
-  return Buffer.from(pdfBytes);
+  try {
+    const pdfBuffer = await htmlPdf.generatePdf(file, options);
+    return pdfBuffer;
+  } catch (error) {
+    console.error('❌ HTML to PDF conversion failed:', error);
+    throw new Error(`HTML to PDF conversion failed: ${error.message}`);
+  }
 };
 
 // --- UNIFIED TRANSCRIPT GENERATION FUNCTION ---
@@ -344,11 +127,87 @@ const generateTranscript = async (studentIdentifier, isStudentRequest = false, s
       throw new Error('No grades found for this student');
     }
     
-    // Generate PDF using enhanced PDF-lib
-    const pdfBuffer = await generateEnhancedPdf(student, grades);
+    // Load HTML template
+    const templateContent = await loadTemplate();
+    
+    // Apply header image
+    let htmlTemplate = templateContent;
+    if (cachedHeaderImage) {
+      htmlTemplate = htmlTemplate.replace('src="header.png"', `src="${cachedHeaderImage}"`);
+    } else {
+      htmlTemplate = htmlTemplate.replace('<img src="header.png" class="w-full h-auto block" alt="Header" />', '<!-- Header image not found -->');
+    }
+    
+    // Calculate totals and GPA
+    let totalMarks = 0;
+    let totalGpaPoints = 0;
+    grades.forEach(g => { 
+      totalMarks += g.mark;
+      const gradeLetter = getGradeLetter(g.mark);
+      totalGpaPoints += getGpaPoint(gradeLetter);
+    });
+    
+    const averageMark = grades.length > 0 ? (totalMarks / grades.length) : 0;
+    const finalGradeLetter = getGradeLetter(averageMark);
+    const gpa = grades.length > 0 ? (totalGpaPoints / grades.length).toFixed(2) : '0.00';
+    
+    // Generate dynamic course rows HTML in 2-column format (exactly as your template expects)
+    let courseRowsHtml = '';
+    const totalRows = Math.ceil(grades.length / 2); // Calculate how many rows we need
+    
+    for (let rowIndex = 0; rowIndex < totalRows; rowIndex++) {
+      const leftIndex = rowIndex * 2;
+      const rightIndex = leftIndex + 1;
+      
+      const leftGrade = grades[leftIndex];
+      const rightGrade = grades[rightIndex];
+      
+      courseRowsHtml += `
+      <tr>
+        <td class="border border-black py-1 font-normal">${leftGrade ? leftIndex + 1 : ''}</td>
+        <td class="border border-black py-1 px-2 text-left font-bold">${leftGrade ? leftGrade.course.name : ''}</td>
+        <td class="border border-black py-1 font-bold">${leftGrade ? leftGrade.mark : ''}</td>
+        <td class="border border-black py-1 font-normal">${rightGrade ? rightIndex + 1 : ''}</td>
+        <td class="border border-black py-1 px-2 text-left font-bold">${rightGrade ? rightGrade.course.name : ''}</td>
+        <td class="border border-black py-1 font-bold">${rightGrade ? rightGrade.mark : ''}</td>
+        <td class="border border-black print-exact"></td>
+        <td class="border border-black print-exact"></td>
+      </tr>`;
+    }
+    
+    // Build replacement map for single-pass replacement (exactly matching your template placeholders)
+    const replacementMap = new Map([
+      ['__NAME__', student.name],
+      ['__BATCH__', student.batch || 'N/A'],
+      ['__FACULTY__', student.department.name],
+      ['__YEAR__', new Date().toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+      })],
+      ['__DEPARTMENT__', student.department.diplomaName],
+      ['__TOTALMARKS__', totalMarks.toString()],
+      ['__AVERAGE__', Math.round(averageMark).toString()],
+      ['__FINALGRADE__', finalGradeLetter],
+      ['__GPA__', gpa],
+      ['__ACADEMIC_OFFICER__', student.department.academicOfficer || ''],
+      ['__DEAN_OF_DEPARTMENT__', student.department.dean || ''],
+      ['__COURSE_ROWS__', courseRowsHtml]
+    ]);
+    
+    // Single-pass replacement - much faster than multiple regex operations
+    const placeholderRegex = new RegExp(Array.from(replacementMap.keys()).join('|'), 'g');
+    htmlTemplate = htmlTemplate.replace(placeholderRegex, (match) => {
+      return replacementMap.get(match) || match;
+    });
+    
+    console.log('🔄 Converting HTML template to PDF...');
+    
+    // Generate PDF from HTML template
+    const pdfBuffer = await generatePdfFromHtml(htmlTemplate);
     
     const endTime = Date.now();
-    console.log(`✅ PDF generated successfully in ${endTime - startTime}ms, size: ${pdfBuffer.length} bytes`);
+    console.log(`✅ PDF generated successfully from HTML template in ${endTime - startTime}ms, size: ${pdfBuffer.length} bytes`);
     
     return pdfBuffer;
 
