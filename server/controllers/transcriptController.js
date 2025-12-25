@@ -432,6 +432,3 @@ export const generateSimpleTranscript = async (req, res) => {
     }
   }
 };
-
-// Export functions
-export { generateTranscriptFromExcel, generateStudentTranscript, generateSimpleTranscript };
