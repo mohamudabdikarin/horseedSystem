@@ -370,23 +370,19 @@ const StudentsPageEnhanced = () => {
             <h1 className="text-[26px] font-bold text-[#1F2937] mb-1">Manage Students</h1>
             <p className="text-[15px] text-[#6B7280]">View and manage all registered students.</p>
           </div>
-          <div className="flex gap-2">
-            <Button onClick={() => navigate('/admin/bulk-import-grades')} variant="outline" size="sm">
-              <Upload className="w-4 h-4" />
-              Bulk Import Grades
-            </Button>
-            <Button onClick={handleOpenModal} size="sm">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button onClick={handleOpenModal} size="sm" className="w-full sm:w-auto">
               <UserPlus className="w-4 h-4" />
-              Add New Student
+              <span className="ml-2">Add New Student</span>
             </Button>
           </div>
         </div>
 
         {/* Search and Filter Bar */}
         <Card className="p-4">
-          <div className="flex flex-col lg:flex-row gap-4">
+          <div className="space-y-4">
             {/* Search */}
-            <div className="flex-1 relative">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
               <Input
                 type="text"
@@ -397,85 +393,85 @@ const StudentsPageEnhanced = () => {
               />
             </div>
 
-            {/* Filter Toggle */}
-            <Button
-              variant="outline"
-              onClick={() => setShowFilters(!showFilters)}
-              className="gap-2"
-              size="sm"
-            >
-              <Filter className="w-4 h-4" />
-              Filters
-              {(statusFilter !== 'All' || departmentFilter !== 'All' || genderFilter !== 'All') && (
-                <Badge variant="default" className="ml-1">Active</Badge>
-              )}
-            </Button>
+            {/* Filter Toggle and Export Buttons */}
+            <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <Button
+                variant="outline"
+                onClick={() => setShowFilters(!showFilters)}
+                className="gap-2 flex-1 sm:flex-none"
+                size="sm"
+              >
+                <Filter className="w-4 h-4" />
+                Filters
+                {(statusFilter !== 'All' || departmentFilter !== 'All' || genderFilter !== 'All') && (
+                  <Badge variant="default" className="ml-1">Active</Badge>
+                )}
+              </Button>
 
-            {/* Export Dropdown */}
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={exportToExcel} className="gap-2" size="sm">
-                <FileSpreadsheet className="w-4 h-4" />
-                Excel
-              </Button>
-              <Button variant="outline" onClick={handlePDFExport} className="gap-2" size="sm">
-                <FileText className="w-4 h-4" />
-                PDF
-              </Button>
-              <Button variant="outline" onClick={exportToCSV} className="gap-2" size="sm">
-                <Download className="w-4 h-4" />
-                CSV
-              </Button>
+              {/* Export Buttons - Responsive */}
+              <div className="flex gap-2 flex-1 sm:flex-none">
+                <Button variant="outline" onClick={exportToExcel} className="gap-2 flex-1 sm:flex-none" size="sm">
+                  <FileSpreadsheet className="w-4 h-4" />
+                  <span className="hidden sm:inline">Excel</span>
+                </Button>
+                <Button variant="outline" onClick={handlePDFExport} className="gap-2 flex-1 sm:flex-none" size="sm">
+                  <FileText className="w-4 h-4" />
+                  <span className="hidden sm:inline">PDF</span>
+                </Button>
+              </div>
             </div>
           </div>
 
           {/* Filter Options */}
           {showFilters && (
-            <div className="mt-4 pt-4 border-t border-neutral-200 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <Label htmlFor="statusFilter" className="text-xs">Status</Label>
-                <select
-                  id="statusFilter"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
-                >
-                  <option value="All">All Statuses</option>
-                  <option value="Active">Active</option>
-                  <option value="Graduated">Graduated</option>
-                  <option value="Withdrawn">Withdrawn</option>
-                </select>
+            <div className="mt-4 pt-4 border-t border-neutral-200 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="statusFilter" className="text-xs">Status</Label>
+                  <select
+                    id="statusFilter"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="mt-1 w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
+                  >
+                    <option value="All">All Statuses</option>
+                    <option value="Active">Active</option>
+                    <option value="Graduated">Graduated</option>
+                    <option value="Withdrawn">Withdrawn</option>
+                  </select>
+                </div>
+
+                <div>
+                  <Label htmlFor="departmentFilter" className="text-xs">Department</Label>
+                  <select
+                    id="departmentFilter"
+                    value={departmentFilter}
+                    onChange={(e) => setDepartmentFilter(e.target.value)}
+                    className="mt-1 w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
+                  >
+                    <option value="All">All Departments</option>
+                    {departments.map(dept => (
+                      <option key={dept._id} value={dept._id}>{dept.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <Label htmlFor="genderFilter" className="text-xs">Gender</Label>
+                  <select
+                    id="genderFilter"
+                    value={genderFilter}
+                    onChange={(e) => setGenderFilter(e.target.value)}
+                    className="mt-1 w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
+                  >
+                    <option value="All">All Genders</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
               </div>
 
-              <div>
-                <Label htmlFor="departmentFilter" className="text-xs">Department</Label>
-                <select
-                  id="departmentFilter"
-                  value={departmentFilter}
-                  onChange={(e) => setDepartmentFilter(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
-                >
-                  <option value="All">All Departments</option>
-                  {departments.map(dept => (
-                    <option key={dept._id} value={dept._id}>{dept.name}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <Label htmlFor="genderFilter" className="text-xs">Gender</Label>
-                <select
-                  id="genderFilter"
-                  value={genderFilter}
-                  onChange={(e) => setGenderFilter(e.target.value)}
-                  className="mt-1 w-full h-10 px-3 rounded-lg border border-neutral-300 bg-white text-sm"
-                >
-                  <option value="All">All Genders</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-              </div>
-
-              <div className="md:col-span-3 flex justify-end">
+              <div className="flex justify-end">
                 <Button variant="ghost" size="sm" onClick={clearFilters} className="gap-2">
                   <X className="w-4 h-4" />
                   Clear Filters
@@ -512,63 +508,105 @@ const StudentsPageEnhanced = () => {
           </div>
         )}
         {!isLoading && !error && filteredStudents.length > 0 && (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[100px]">Student ID</TableHead>
-                  <TableHead className="min-w-[200px]">Name</TableHead>
-                  <TableHead className="w-[80px]">Gender</TableHead>
-                  <TableHead className="w-[150px]">Department</TableHead>
-                  <TableHead className="w-[80px]">Batch</TableHead>
-                  <TableHead className="w-[100px]">Status</TableHead>
-                  <TableHead className="w-[120px] text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredStudents.map((student) => (
-                  <TableRow key={student._id}>
-                    <TableCell>
-                      <span className="font-bold text-neutral-900 font-mono text-sm">{student.studentId}</span>
-                    </TableCell>
-                    <TableCell>
-                      <div>
-                        <span className="font-semibold text-neutral-800 text-sm">{student.name}</span>
-                        {student.email && (
-                          <p className="text-xs text-neutral-500 truncate max-w-[200px]">{student.email}</p>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-neutral-600 text-sm">{student.gender || 'N/A'}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-neutral-600 text-sm">{student.department?.name || 'N/A'}</span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-neutral-600 text-sm">{student.batch}</span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={
-                        student.status === 'Graduated' ? 'success' : 
-                        student.status === 'Active' ? 'default' : 
-                        'warning'
-                      }>
-                        {student.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link to={`/admin/student/${student._id}`} className="gap-1">
-                          Manage <ArrowRight className="w-3 h-3" />
-                        </Link>
-                      </Button>
-                    </TableCell>
+          <>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[100px]">Student ID</TableHead>
+                    <TableHead className="min-w-[300px]">Name</TableHead>
+                    <TableHead className="w-[80px]">Gender</TableHead>
+                    <TableHead className="w-[150px]">Department</TableHead>
+                    <TableHead className="w-[100px]">Status</TableHead>
+                    <TableHead className="w-[120px] text-right">Actions</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+                </TableHeader>
+                <TableBody>
+                  {filteredStudents.map((student) => (
+                    <TableRow key={student._id}>
+                      <TableCell>
+                        <span className="font-bold text-neutral-900 font-mono text-sm">{student.studentId}</span>
+                      </TableCell>
+                      <TableCell>
+                        <div>
+                          <span className="font-semibold text-neutral-800 text-sm">{student.name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-neutral-600 text-sm">{student.gender || 'N/A'}</span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-neutral-600 text-sm">{student.department?.name || 'N/A'}</span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={
+                          student.status === 'Graduated' ? 'success' : 
+                          student.status === 'Active' ? 'default' : 
+                          'warning'
+                        }>
+                          {student.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" asChild>
+                          <Link to={`/admin/student/${student._id}`} className="gap-1">
+                            Manage <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Table - Horizontal Scroll */}
+            <div className="md:hidden overflow-x-auto">
+              <table className="w-full min-w-[600px]">
+                <thead className="bg-neutral-50">
+                  <tr>
+                    <th className="text-left py-3 px-4 font-semibold text-neutral-700 text-sm">Student ID</th>
+                    <th className="text-left py-3 px-4 font-semibold text-neutral-700 text-sm">Name</th>
+                    <th className="text-left py-3 px-4 font-semibold text-neutral-700 text-sm">Department</th>
+                    <th className="text-left py-3 px-4 font-semibold text-neutral-700 text-sm">Status</th>
+                    <th className="text-right py-3 px-4 font-semibold text-neutral-700 text-sm">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredStudents.map((student) => (
+                    <tr key={student._id} className="border-b border-neutral-100 hover:bg-neutral-50">
+                      <td className="py-3 px-4">
+                        <span className="font-bold text-neutral-900 font-mono text-sm">{student.studentId}</span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="font-semibold text-neutral-800 text-sm">{student.name}</span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <span className="text-neutral-600 text-sm">{student.department?.name || 'N/A'}</span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <Badge variant={
+                          student.status === 'Graduated' ? 'success' : 
+                          student.status === 'Active' ? 'default' : 
+                          'warning'
+                        }>
+                          {student.status}
+                        </Badge>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <Button variant="ghost" size="sm" asChild>
+                          <Link to={`/admin/student/${student._id}`} className="gap-1">
+                            Manage <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
 

@@ -33,9 +33,74 @@
   *:focus-visible {
     @apply outline-none ring-2 ring-primary/30 ring-offset-2;
   }
+
+  /* Responsive Typography */
+  @media (max-width: 640px) {
+    h1 { @apply text-xl; }
+    h2 { @apply text-lg; }
+    h3 { @apply text-base; }
+  }
 }
 
 @layer components {
+  /* SCROLLBAR UTILITIES */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 2px;
+  }
+  
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
+  }
+
+  /* RESPONSIVE UTILITIES */
+  .responsive-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4;
+  }
+
+  .responsive-flex {
+    @apply flex flex-col sm:flex-row gap-4 items-stretch sm:items-center;
+  }
+
+  .mobile-card {
+    @apply block md:hidden bg-white border border-neutral-200 rounded-lg p-4 space-y-3;
+  }
+
+  .desktop-table {
+    @apply hidden md:block overflow-x-auto;
+  }
+
+  /* MOBILE-FIRST SPACING */
+  .responsive-padding {
+    @apply p-4 sm:p-6 lg:p-8;
+  }
+
+  .responsive-margin {
+    @apply m-4 sm:m-6 lg:m-8;
+  }
+
   /* BACKGROUND PATTERNS */
   .bg-grid-pattern {
     background-color: white;
@@ -102,6 +167,11 @@
     @apply px-8 py-4 text-lg;
   }
 
+  /* RESPONSIVE BUTTONS */
+  .btn-responsive {
+    @apply btn text-sm sm:text-base px-3 py-2 sm:px-6 sm:py-3;
+  }
+
   /* CARDS */
   .card {
     @apply bg-white rounded-xl shadow-md border border-neutral-100 
@@ -110,6 +180,10 @@
   
   .card-hover {
     @apply card hover:shadow-xl hover:-translate-y-1 hover:border-accent-200;
+  }
+
+  .card-responsive {
+    @apply card p-4 sm:p-6 lg:p-8;
   }
   
   /* INPUTS */
@@ -126,6 +200,11 @@
   
   .label {
     @apply block text-sm font-medium text-neutral-700 mb-2;
+  }
+
+  /* RESPONSIVE INPUTS */
+  .input-responsive {
+    @apply input text-sm sm:text-base px-3 py-2 sm:px-4 sm:py-3;
   }
 
   /* BADGES */
@@ -147,5 +226,32 @@
   
   .badge-error {
     @apply badge bg-red-50 text-red-700 border border-red-100;
+  }
+
+  /* RESPONSIVE TABLES */
+  .table-responsive {
+    @apply w-full overflow-x-auto;
+  }
+
+  .table-responsive table {
+    @apply min-w-full;
+  }
+
+  /* MOBILE NAVIGATION */
+  .mobile-nav {
+    @apply fixed inset-x-0 bottom-0 bg-white border-t border-neutral-200 p-4 z-50 md:hidden;
+  }
+
+  /* RESPONSIVE GRID LAYOUTS */
+  .stats-grid {
+    @apply grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5;
+  }
+
+  .form-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-4;
+  }
+
+  .filter-grid {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4;
   }
 }

@@ -394,26 +394,27 @@ const StudentDetailPageRedesigned = () => {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5 max-w-3xl">
-          <TabsTrigger value="info">
-            <FaEdit className="w-4 h-4 mr-2" />
-            Info
+        <TabsList className="grid w-full grid-cols-5 gap-1 h-auto p-1">
+          <TabsTrigger value="info" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+            <FaEdit className="w-4 h-4" />
+            <span>Info</span>
           </TabsTrigger>
-          <TabsTrigger value="grades">
-            <BookOpen className="w-4 h-4 mr-2" />
-            Grades ({grades.length})
+          <TabsTrigger value="grades" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+            <BookOpen className="w-4 h-4" />
+            <span>Grades</span>
+            <span className="text-xs">({grades.length})</span>
           </TabsTrigger>
-          <TabsTrigger value="transcript">
-            <FileText className="w-4 h-4 mr-2" />
-            Transcript
+          <TabsTrigger value="transcript" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+            <FileText className="w-4 h-4" />
+            <span>Transcript</span>
           </TabsTrigger>
-          <TabsTrigger value="status">
-            <GraduationCap className="w-4 h-4 mr-2" />
-            Status
+          <TabsTrigger value="status" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+            <GraduationCap className="w-4 h-4" />
+            <span>Status</span>
           </TabsTrigger>
-          <TabsTrigger value="access">
-            <Shield className="w-4 h-4 mr-2" />
-            Access
+          <TabsTrigger value="access" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+            <Shield className="w-4 h-4" />
+            <span>Access</span>
           </TabsTrigger>
         </TabsList>
 
@@ -587,28 +588,28 @@ const StudentDetailPageRedesigned = () => {
               ) : (
                 <div className="space-y-2">
                   {grades.map(grade => (
-                    <div key={grade._id} className="flex items-center justify-between p-4 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors">
+                    <div key={grade._id} className="flex items-center justify-between p-3 sm:p-4 border border-neutral-200 rounded-lg hover:bg-neutral-50 transition-colors">
                       <div className="flex-1">
-                        <p className="font-semibold text-neutral-800">{grade.course.name}</p>
-                        <p className="text-sm text-neutral-500 font-mono">{grade.course.code}</p>
+                        <p className="font-semibold text-neutral-800 text-sm sm:text-base">{grade.course.name}</p>
+                        <p className="text-xs sm:text-sm text-neutral-500 font-mono">{grade.course.code}</p>
                       </div>
-                      <div className="flex items-center gap-3">
-                        <span className="text-2xl font-bold text-primary">{grade.mark}%</span>
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <span className="text-lg sm:text-2xl font-bold text-primary">{grade.mark}%</span>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleEditGrade(grade)}
-                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                          className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 p-1 sm:p-2"
                         >
-                          <FaEdit />
+                          <FaEdit className="w-3 h-3 sm:w-4 sm:h-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleDeleteGrade(grade._id)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50 p-1 sm:p-2"
                         >
-                          <FaTrash />
+                          <FaTrash className="w-3 h-3 sm:w-4 sm:h-4" />
                         </Button>
                       </div>
                     </div>
@@ -642,22 +643,6 @@ const StudentDetailPageRedesigned = () => {
                 </div>
               ) : (
                 <div className="space-y-6">
-                  {/* Transcript Info */}
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
-                        <FaFileAlt className="text-blue-600" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold text-blue-900 mb-1">Official Transcript Available</p>
-                        <p className="text-xs text-blue-700">
-                          This transcript includes all {grades.length} recorded grade{grades.length !== 1 ? 's' : ''} for {student.name}.
-                          The document is generated in real-time with the latest information.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
                   {/* Transcript Summary */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="p-4 bg-neutral-50 rounded-lg border border-neutral-200">
@@ -715,14 +700,6 @@ const StudentDetailPageRedesigned = () => {
                         </>
                       )}
                     </Button>
-                  </div>
-
-                  {/* Note */}
-                  <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                    <p className="text-xs text-amber-900">
-                      <strong>Note:</strong> The transcript is generated using the official template and includes all course grades, 
-                      GPA calculation, and department information. Make sure all grades are accurate before sharing with the student.
-                    </p>
                   </div>
                 </div>
               )}

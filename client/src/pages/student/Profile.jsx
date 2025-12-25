@@ -86,10 +86,10 @@ const Profile = () => {
 
   const tabs = [
     { id: 'info', label: 'Info', icon: FaUser },
-    { id: 'grades', label: 'Grades (2)', icon: FaGraduationCap },
+    { id: 'grades', label: 'Grades', icon: FaGraduationCap },
     { id: 'transcript', label: 'Transcript', icon: FaFileAlt },
     { id: 'status', label: 'Status', icon: FaCheckCircle },
-    { id: 'access', label: 'Access', icon: FaShieldAlt }
+    { id: 'access', label: 'Access', icon: FaShieldAlt },
   ];
 
   if (isLoading) {
@@ -345,47 +345,71 @@ const Profile = () => {
         {/* Tab Navigation */}
         <div className="border-b border-neutral-200">
           {/* Desktop Tabs */}
-          <div className="hidden sm:flex">
+          <div className="hidden lg:flex">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               return (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 flex items-center justify-center gap-2 px-4 py-4 text-sm font-medium transition-colors border-b-2 ${
+                  className={`flex-1 flex items-center justify-center gap-2 px-3 py-4 text-sm font-medium transition-colors border-b-2 min-w-0 ${
                     activeTab === tab.id
                       ? 'border-primary text-primary bg-primary/5'
                       : 'border-transparent text-neutral-600 hover:text-neutral-800 hover:bg-neutral-50'
                   }`}
                 >
-                  <Icon className="text-lg" />
-                  <span className="hidden md:inline">{tab.label}</span>
-                  <span className="md:hidden">{tab.label.split(' ')[0]}</span>
+                  <Icon className="text-lg flex-shrink-0" />
+                  <span className="truncate">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Tablet Tabs - Compact */}
+          <div className="hidden sm:flex lg:hidden">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex-1 flex flex-col items-center justify-center gap-1 px-2 py-3 text-xs font-medium transition-colors border-b-2 min-w-0 ${
+                    activeTab === tab.id
+                      ? 'border-primary text-primary bg-primary/5'
+                      : 'border-transparent text-neutral-600 hover:text-neutral-800 hover:bg-neutral-50'
+                  }`}
+                >
+                  <Icon className="text-base flex-shrink-0" />
+                  <span className="truncate text-center leading-tight">
+                    {tab.label.includes('(') ? tab.label.split(' ')[0] : tab.label}
+                  </span>
                 </button>
               );
             })}
           </div>
 
           {/* Mobile Tabs - Horizontal Scroll */}
-          <div className="sm:hidden overflow-x-auto">
-            <div className="flex min-w-max">
-              {tabs.map((tab) => {
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex items-center gap-2 px-4 py-3 text-sm font-medium whitespace-nowrap transition-colors border-b-2 ${
-                      activeTab === tab.id
-                        ? 'border-primary text-primary bg-primary/5'
-                        : 'border-transparent text-neutral-600 hover:text-neutral-800'
-                    }`}
-                  >
-                    <Icon className="text-base" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
+          <div className="sm:hidden">
+            <div className="flex overflow-x-auto scrollbar-hide">
+              <div className="flex space-x-1 px-4 py-2 min-w-max">
+                {tabs.map((tab) => {
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`flex items-center gap-2 px-4 py-2 text-sm font-medium whitespace-nowrap rounded-lg transition-colors ${
+                        activeTab === tab.id
+                          ? 'bg-primary text-white shadow-sm'
+                          : 'text-neutral-600 hover:text-neutral-800 hover:bg-neutral-100'
+                      }`}
+                    >
+                      <Icon className="text-base flex-shrink-0" />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
