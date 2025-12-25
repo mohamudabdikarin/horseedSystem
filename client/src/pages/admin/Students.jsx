@@ -371,11 +371,11 @@ const StudentsPageEnhanced = () => {
             <p className="text-[15px] text-[#6B7280]">View and manage all registered students.</p>
           </div>
           <div className="flex gap-2">
-            <Button onClick={() => navigate('/admin/bulk-import-grades')} variant="outline" size="default">
+            <Button onClick={() => navigate('/admin/bulk-import-grades')} variant="outline" size="sm">
               <Upload className="w-4 h-4" />
               Bulk Import Grades
             </Button>
-            <Button onClick={handleOpenModal} size="default">
+            <Button onClick={handleOpenModal} size="sm">
               <UserPlus className="w-4 h-4" />
               Add New Student
             </Button>
@@ -402,6 +402,7 @@ const StudentsPageEnhanced = () => {
               variant="outline"
               onClick={() => setShowFilters(!showFilters)}
               className="gap-2"
+              size="sm"
             >
               <Filter className="w-4 h-4" />
               Filters
@@ -412,15 +413,15 @@ const StudentsPageEnhanced = () => {
 
             {/* Export Dropdown */}
             <div className="flex gap-2">
-              <Button variant="outline" onClick={exportToExcel} className="gap-2">
+              <Button variant="outline" onClick={exportToExcel} className="gap-2" size="sm">
                 <FileSpreadsheet className="w-4 h-4" />
                 Excel
               </Button>
-              <Button variant="outline" onClick={handlePDFExport} className="gap-2">
+              <Button variant="outline" onClick={handlePDFExport} className="gap-2" size="sm">
                 <FileText className="w-4 h-4" />
                 PDF
               </Button>
-              <Button variant="outline" onClick={exportToCSV} className="gap-2">
+              <Button variant="outline" onClick={exportToCSV} className="gap-2" size="sm">
                 <Download className="w-4 h-4" />
                 CSV
               </Button>
