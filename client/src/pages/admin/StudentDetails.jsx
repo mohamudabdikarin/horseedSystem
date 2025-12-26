@@ -394,25 +394,40 @@ const StudentDetailPageRedesigned = () => {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5 gap-1 h-auto p-1">
-          <TabsTrigger value="info" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+        <TabsList className="grid w-full grid-cols-5 bg-transparent border-b border-neutral-200 rounded-none h-auto p-0">
+          <TabsTrigger 
+            value="info" 
+            className="flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium text-neutral-600 bg-transparent border-b-2 border-transparent rounded-none data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none hover:text-neutral-800"
+          >
             <FaEdit className="w-4 h-4" />
             <span>Info</span>
           </TabsTrigger>
-          <TabsTrigger value="grades" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+          <TabsTrigger 
+            value="grades" 
+            className="flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium text-neutral-600 bg-transparent border-b-2 border-transparent rounded-none data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none hover:text-neutral-800"
+          >
             <BookOpen className="w-4 h-4" />
             <span>Grades</span>
             <span className="text-xs">({grades.length})</span>
           </TabsTrigger>
-          <TabsTrigger value="transcript" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+          <TabsTrigger 
+            value="transcript" 
+            className="flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium text-neutral-600 bg-transparent border-b-2 border-transparent rounded-none data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none hover:text-neutral-800"
+          >
             <FileText className="w-4 h-4" />
             <span>Transcript</span>
           </TabsTrigger>
-          <TabsTrigger value="status" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+          <TabsTrigger 
+            value="status" 
+            className="flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium text-neutral-600 bg-transparent border-b-2 border-transparent rounded-none data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none hover:text-neutral-800"
+          >
             <GraduationCap className="w-4 h-4" />
             <span>Status</span>
           </TabsTrigger>
-          <TabsTrigger value="access" className="flex flex-col items-center gap-1 py-2 px-2 text-xs data-[state=active]:bg-primary data-[state=active]:text-white">
+          <TabsTrigger 
+            value="access" 
+            className="flex items-center justify-center gap-2 py-3 px-4 text-sm font-medium text-neutral-600 bg-transparent border-b-2 border-transparent rounded-none data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:border-primary data-[state=active]:shadow-none hover:text-neutral-800"
+          >
             <Shield className="w-4 h-4" />
             <span>Access</span>
           </TabsTrigger>

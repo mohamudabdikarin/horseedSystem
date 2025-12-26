@@ -39,7 +39,7 @@ function App() {
           <Route path="/verify" element={<VerifyPage />} />
           <Route path="/login" element={<LoginPage />} />
 
-          <Route path="/student" element={<StudentLayout />}>
+          <Route path="/student" element={<PrivateRoute requiredRole="student"><StudentLayout /></PrivateRoute>}>
             <Route path="dashboard" element={<StudentDashboard />} />
             <Route path="courses" element={<StudentCourses />} />
             <Route path="grades" element={<StudentGrades />} />
@@ -49,7 +49,7 @@ function App() {
             <Route index element={<StudentDashboard />} />
           </Route>
 
-          <Route path="/admin" element={<PrivateRoute><AdminLayout /></PrivateRoute>}>
+          <Route path="/admin" element={<PrivateRoute requiredRole="admin"><AdminLayout /></PrivateRoute>}>
             <Route path="dashboard" element={<RoleDashboard />} />
             <Route path="departments" element={<DepartmentsPage />} />
             <Route path="courses" element={<CoursesPage />} />
