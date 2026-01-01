@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { FaUser, FaLock, FaEnvelope, FaPhone, FaIdCard, FaBuilding, FaCalendar, FaCheckCircle, FaExclamationCircle, FaGraduationCap, FaFileAlt, FaShieldAlt, FaArrowLeft, FaTrash } from 'react-icons/fa';
+import { FaUser, FaLock, FaEnvelope, FaPhone, FaIdCard, FaBuilding, FaCalendar, FaCheckCircle, FaExclamationCircle, FaGraduationCap, FaFileAlt, FaArrowLeft } from 'react-icons/fa';
 import { API_ENDPOINTS } from '../../config/api';
 
 const Profile = () => {
@@ -88,8 +88,6 @@ const Profile = () => {
     { id: 'info', label: 'Info', icon: FaUser },
     { id: 'grades', label: 'Grades', icon: FaGraduationCap },
     { id: 'transcript', label: 'Transcript', icon: FaFileAlt },
-    { id: 'status', label: 'Status', icon: FaCheckCircle },
-    { id: 'access', label: 'Access', icon: FaShieldAlt },
   ];
 
   if (isLoading) {
@@ -271,36 +269,6 @@ const Profile = () => {
           </div>
         );
 
-      case 'status':
-        return (
-          <div className="text-center py-12">
-            <div className={`w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center ${
-              student?.status === 'Active' ? 'bg-green-100' : 'bg-blue-100'
-            }`}>
-              <FaCheckCircle className={`text-3xl ${
-                student?.status === 'Active' ? 'text-green-600' : 'text-blue-600'
-              }`} />
-            </div>
-            <h3 className="text-xl font-semibold text-neutral-800 mb-2">Student Status</h3>
-            <span className={`inline-block px-4 py-2 rounded-full text-sm font-bold border ${
-              student?.status === 'Graduated' ? 'bg-green-50 text-green-700 border-green-100' :
-              student?.status === 'Active' ? 'bg-blue-50 text-blue-700 border-blue-100' :
-              'bg-red-50 text-red-700 border-red-100'
-            }`}>
-              {student?.status}
-            </span>
-          </div>
-        );
-
-      case 'access':
-        return (
-          <div className="text-center py-12">
-            <FaShieldAlt className="text-6xl text-neutral-300 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-neutral-600 mb-2">Access Management</h3>
-            <p className="text-neutral-500">Access permissions and settings will be available here.</p>
-          </div>
-        );
-
       default:
         return null;
     }
@@ -315,7 +283,7 @@ const Profile = () => {
           className="flex items-center gap-2 text-neutral-600 hover:text-neutral-800 transition-colors mb-4"
         >
           <FaArrowLeft />
-          <span>Back to Students</span>
+          <span>Back to Dashboard</span>
         </button>
         
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -332,11 +300,6 @@ const Profile = () => {
               </span>
             </div>
           </div>
-          
-          <button className="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors text-sm font-semibold">
-            <FaTrash />
-            Delete Student
-          </button>
         </div>
       </div>
 
