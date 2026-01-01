@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { FaUser, FaLock, FaEnvelope, FaPhone, FaIdCard, FaBuilding, FaCalendar, FaCheckCircle, FaExclamationCircle, FaGraduationCap, FaFileAlt, FaArrowLeft } from 'react-icons/fa';
+import { FaUser, FaLock, FaCheckCircle, FaExclamationCircle, FaArrowLeft } from 'react-icons/fa';
 import { API_ENDPOINTS } from '../../config/api';
 
 const Profile = () => {
   const [student, setStudent] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
-  const [activeTab, setActiveTab] = useState('info');
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
     newPassword: '',
@@ -84,12 +83,6 @@ const Profile = () => {
     }
   };
 
-  const tabs = [
-    { id: 'info', label: 'Info', icon: FaUser },
-    { id: 'grades', label: 'Grades', icon: FaGraduationCap },
-    { id: 'transcript', label: 'Transcript', icon: FaFileAlt },
-  ];
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-full">
@@ -101,10 +94,38 @@ const Profile = () => {
     );
   }
 
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case 'info':
-        return (
+  return (
+    <div className="max-w-4xl mx-auto">
+      {/* Header */}
+      <div className="mb-6">
+        <button 
+          onClick={() => navigate('/student/dashboard')}
+          className="flex items-center gap-2 text-neutral-600 hover:text-neutral-800 transition-colors mb-4"
+        >
+          <FaArrowLeft />
+          <span>Back to Dashboard</span>
+        </button>
+        
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-neutral-800">{student?.name}</h1>
+            <div className="flex flex-wrap items-center gap-3 mt-2">
+              <span className="text-neutral-500 font-mono text-sm">{student?.studentId}</span>
+              <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                student?.status === 'Graduated' ? 'bg-green-50 text-green-700 border-green-100' :
+                student?.status === 'Active' ? 'bg-blue-50 text-blue-700 border-blue-100' :
+                'bg-red-50 text-red-700 border-red-100'
+              }`}>
+                {student?.status}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Profile Content */}
+      <div className="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden">
+        <div className="p-6 sm:p-8">
           <div className="space-y-8">
             {/* Student Information */}
             <div>
@@ -246,140 +267,6 @@ const Profile = () => {
               </form>
             </div>
           </div>
-        );
-
-      case 'grades':
-        return (
-          <div className="text-center py-12">
-            <FaGraduationCap className="text-6xl text-neutral-300 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-neutral-600 mb-2">Grades Coming Soon</h3>
-            <p className="text-neutral-500">Grade information will be available here.</p>
-          </div>
-        );
-
-      case 'transcript':
-        return (
-          <div className="text-center py-12">
-            <FaFileAlt className="text-6xl text-neutral-300 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-neutral-600 mb-2">Transcript</h3>
-            <p className="text-neutral-500 mb-6">Download your official academic transcript.</p>
-            <button className="px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary-700 transition-colors">
-              Download Transcript
-            </button>
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div className="max-w-6xl mx-auto">
-      {/* Header */}
-      <div className="mb-6">
-        <button 
-          onClick={() => navigate('/student/dashboard')}
-          className="flex items-center gap-2 text-neutral-600 hover:text-neutral-800 transition-colors mb-4"
-        >
-          <FaArrowLeft />
-          <span>Back to Dashboard</span>
-        </button>
-        
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-neutral-800">{student?.name}</h1>
-            <div className="flex flex-wrap items-center gap-3 mt-2">
-              <span className="text-neutral-500 font-mono text-sm">{student?.studentId}</span>
-              <span className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                student?.status === 'Graduated' ? 'bg-green-50 text-green-700 border-green-100' :
-                student?.status === 'Active' ? 'bg-blue-50 text-blue-700 border-blue-100' :
-                'bg-red-50 text-red-700 border-red-100'
-              }`}>
-                {student?.status}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Responsive Tabs */}
-      <div className="bg-white rounded-xl shadow-sm border border-neutral-100 overflow-hidden">
-        {/* Tab Navigation */}
-        <div className="border-b border-neutral-200">
-          {/* Desktop Tabs */}
-          <div className="hidden lg:flex">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 flex items-center justify-center gap-2 px-3 py-4 text-sm font-medium transition-colors border-b-2 min-w-0 ${
-                    activeTab === tab.id
-                      ? 'border-primary text-primary bg-primary/5'
-                      : 'border-transparent text-neutral-600 hover:text-neutral-800 hover:bg-neutral-50'
-                  }`}
-                >
-                  <Icon className="text-lg flex-shrink-0" />
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Tablet Tabs - Compact */}
-          <div className="hidden sm:flex lg:hidden">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex-1 flex flex-col items-center justify-center gap-1 px-2 py-3 text-xs font-medium transition-colors border-b-2 min-w-0 ${
-                    activeTab === tab.id
-                      ? 'border-primary text-primary bg-primary/5'
-                      : 'border-transparent text-neutral-600 hover:text-neutral-800 hover:bg-neutral-50'
-                  }`}
-                >
-                  <Icon className="text-base flex-shrink-0" />
-                  <span className="truncate text-center leading-tight">
-                    {tab.label.includes('(') ? tab.label.split(' ')[0] : tab.label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Mobile Tabs - Horizontal Scroll */}
-          <div className="sm:hidden">
-            <div className="flex overflow-x-auto scrollbar-hide">
-              <div className="flex space-x-1 px-4 py-2 min-w-max">
-                {tabs.map((tab) => {
-                  const Icon = tab.icon;
-                  return (
-                    <button
-                      key={tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`flex items-center gap-2 px-4 py-2 text-sm font-medium whitespace-nowrap rounded-lg transition-colors ${
-                        activeTab === tab.id
-                          ? 'bg-primary text-white shadow-sm'
-                          : 'text-neutral-600 hover:text-neutral-800 hover:bg-neutral-100'
-                      }`}
-                    >
-                      <Icon className="text-base flex-shrink-0" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Tab Content */}
-        <div className="p-6 sm:p-8">
-          {renderTabContent()}
         </div>
       </div>
     </div>
