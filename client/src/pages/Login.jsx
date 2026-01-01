@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import axios from 'axios';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiUser, FiEye, FiEyeOff, FiLock, FiArrowLeft, FiLogIn, FiAlertCircle, FiHome } from 'react-icons/fi';
 
 import logo from '../assets/images/logo.png';
-import { API_ENDPOINTS } from '../config/api';
+import { useAuth } from '../context/AuthContext';
 
 const LoginPage = () => {
   const [identifier, setIdentifier] = useState(''); // Can be email or student ID
@@ -14,6 +13,7 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -21,24 +21,23 @@ const LoginPage = () => {
     setIsLoading(true);
 
     try {
-      const response = await axios.post(API_ENDPOINTS.AUTH.LOGIN, {
-        identifier, // Send as identifier instead of email
-        password,
-      });
-
-      const { token, role, user } = response.data;
-
-      if (role === 'student') {
-        localStorage.setItem('studentToken', token);
-        localStorage.setItem('studentData', JSON.stringify(user));
-        navigate('/student/dashboard');
+      const result = await login(identifier, password);
+      
+      if (result.success) {
+        // Small delay to ensure AuthContext updates
+        await new Promise(resolve => setTimeout(resolve, 100));
+        
+        // Navigate based on role
+        if (result.role === 'student') {
+          navigate('/student/dashboard', { replace: true });
+        } else {
+          navigate('/admin/dashboard', { replace: true });
+        }
       } else {
-        localStorage.setItem('authToken', token);
-        localStorage.setItem('userRole', role);
-        navigate('/admin/dashboard');
+        setError(result.error);
       }
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
+      setError('Login failed. Please check your credentials.');
     } finally {
       setIsLoading(false);
     }

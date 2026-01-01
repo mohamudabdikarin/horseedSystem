@@ -3,7 +3,6 @@ import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
 import { body, validationResult } from 'express-validator';
 import mongoSanitize from 'express-mongo-sanitize';
 import hpp from 'hpp';
@@ -91,31 +90,6 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false
 }));
 
-// Rate limiting for authentication endpoints
-const authLimiter = rateLimit({
-  windowMs: parseInt(process.env.LOGIN_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
-  max: parseInt(process.env.MAX_LOGIN_ATTEMPTS) || 50, // Increased for testing
-  message: {
-    error: 'Too many login attempts, please try again later.',
-    retryAfter: Math.ceil((parseInt(process.env.LOGIN_WINDOW_MS) || 15 * 60 * 1000) / 1000 / 60) + ' minutes'
-  },
-  standardHeaders: true,
-  legacyHeaders: false,
-  // Skip rate limiting for development
-  skip: (req) => process.env.NODE_ENV === 'development',
-});
-
-// General rate limiting
-const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests per windowMs
-  message: {
-    error: 'Too many requests, please try again later.',
-  },
-});
-
-
-
 // Compression middleware
 app.use(compression());
 
@@ -128,13 +102,6 @@ app.use(mongoSanitize());
 
 // Prevent HTTP Parameter Pollution attacks
 app.use(hpp());
-
-// Apply general rate limiting to all requests
-app.use(generalLimiter);
-
-// Apply auth rate limiting to authentication routes
-app.use('/api/auth', authLimiter);
-app.use('/api/student-portal/login', authLimiter);
 
 // Request logging middleware
 app.use((req, res, next) => {

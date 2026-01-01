@@ -11,7 +11,12 @@ const useApi = () => {
     // This "interceptor" adds the auth token to every request
     instance.interceptors.request.use(
       (config) => {
-        const token = localStorage.getItem('authToken');
+        // Check for admin token first, then student token
+        const adminToken = localStorage.getItem('authToken');
+        const studentToken = localStorage.getItem('studentToken');
+        
+        const token = adminToken || studentToken;
+        
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
         }

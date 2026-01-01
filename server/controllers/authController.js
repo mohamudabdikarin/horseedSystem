@@ -20,16 +20,9 @@ const registerUser = async (req, res) => {
 
   try {
     // Validate password strength
-    if (!password || password.length < 8) {
+    if (!password || password.length < 4) {
       return res.status(400).json({ 
-        message: 'Password must be at least 8 characters long' 
-      });
-    }
-
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]/;
-    if (!passwordRegex.test(password)) {
-      return res.status(400).json({ 
-        message: 'Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character' 
+        message: 'Password must be at least 4 characters long' 
       });
     }
 
@@ -89,14 +82,6 @@ const loginUser = async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
 
-    // Check if account is locked
-    if (user.isLocked) {
-      await logAuthEvent('LOGIN_FAILED', email, false, 'Account locked', req.ip, req.get('User-Agent'));
-      return res.status(423).json({ 
-        message: 'Account temporarily locked due to too many failed login attempts. Please try again later.' 
-      });
-    }
-
     // Check if account is active
     if (!user.isActive) {
       await logAuthEvent('LOGIN_FAILED', email, false, 'Account deactivated', req.ip, req.get('User-Agent'));
@@ -106,8 +91,9 @@ const loginUser = async (req, res) => {
     const isMatch = await user.comparePassword(password);
 
     if (isMatch) {
-      // Reset login attempts on successful login
-      await user.resetLoginAttempts();
+      // Update last login
+      user.lastLogin = new Date();
+      await user.save();
       
       await logAuthEvent('LOGIN_SUCCESS', email, true, null, req.ip, req.get('User-Agent'));
       
@@ -118,9 +104,6 @@ const loginUser = async (req, res) => {
         role: user.role,
       });
     } else {
-      // Increment login attempts on failed login
-      await user.incLoginAttempts();
-      
       await logAuthEvent('LOGIN_FAILED', email, false, 'Invalid password', req.ip, req.get('User-Agent'));
       res.status(401).json({ message: 'Invalid email or password' });
     }

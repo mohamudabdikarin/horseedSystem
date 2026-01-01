@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import StudentSidebar from '../components/StudentSidebar';
 import { FaBars } from 'react-icons/fa';
 
 const StudentLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-
-  // Get student data from localStorage
-  const studentData = JSON.parse(localStorage.getItem('studentData') || '{}');
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   
   // Create initials from student name
   const getInitials = (name) => {
@@ -20,12 +20,11 @@ const StudentLayout = () => {
     return name.substring(0, 2).toUpperCase();
   };
 
-  const initials = getInitials(studentData.name);
+  const initials = getInitials(user?.name);
 
   const handleLogout = () => {
-    localStorage.removeItem('studentToken');
-    localStorage.removeItem('studentData');
-    window.location.href = '/login';
+    logout();
+    navigate('/login');
   };
 
   return (
@@ -49,7 +48,7 @@ const StudentLayout = () => {
           {/* Welcome Message */}
           <div className="hidden md:block">
             <h2 className="text-[15px] font-semibold text-[#1F2937]">
-              Welcome back, <span className="text-primary">{studentData.name?.split(' ')[0] || 'Student'}</span>!
+              Welcome back, <span className="text-primary">{user?.name?.split(' ')[0] || 'Student'}</span>!
             </h2>
           </div>
           
@@ -69,9 +68,9 @@ const StudentLayout = () => {
                 onMouseLeave={() => setIsDropdownOpen(false)}
               >
                 <div className="p-4 border-b border-neutral-100">
-                  <p className="text-[14px] font-semibold text-[#1F2937] truncate">{studentData.name}</p>
-                  <p className="text-[13px] text-[#6B7280]">{studentData.studentId}</p>
-                  <p className="text-[11px] text-primary font-semibold mt-1 uppercase tracking-wide">{studentData.department?.name}</p>
+                  <p className="text-[14px] font-semibold text-[#1F2937] truncate">{user?.name}</p>
+                  <p className="text-[13px] text-[#6B7280]">{user?.studentId}</p>
+                  <p className="text-[11px] text-primary font-semibold mt-1 uppercase tracking-wide">{user?.department?.name}</p>
                 </div>
                 <div className="p-2">
                   <button

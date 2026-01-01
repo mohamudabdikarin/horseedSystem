@@ -7,14 +7,32 @@ import User from '../models/User.js';
  */
 const getMyProfile = async (req, res) => {
   // req.user is attached by authMiddleware and has the full user document
-  // We just send it back (excluding the password)
-  const user = {
-    _id: req.user._id,
-    email: req.user.email,
-    role: req.user.role,
-    createdAt: req.user.createdAt,
-  };
-  res.json(user);
+  // req.userType indicates if it's 'admin' or 'student'
+  
+  if (req.userType === 'student') {
+    // For students, return student-specific data
+    const user = {
+      _id: req.user._id,
+      studentId: req.user.studentId,
+      name: req.user.name,
+      email: req.user.email,
+      batch: req.user.batch,
+      department: req.user.department,
+      status: req.user.status,
+      role: 'student',
+      createdAt: req.user.createdAt,
+    };
+    return res.json(user);
+  } else {
+    // For admin users, return admin-specific data
+    const user = {
+      _id: req.user._id,
+      email: req.user.email,
+      role: req.user.role,
+      createdAt: req.user.createdAt,
+    };
+    return res.json(user);
+  }
 };
 
 /**
