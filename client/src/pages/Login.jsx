@@ -168,6 +168,8 @@ const LoginPage = () => {
               )}
             </span>
           </button>
+          <p>Test Email: admin@horseedacademy.com</p>
+          <p>password: admin123</p>
         </form>
       </motion.div>
     </div>
@@ -175,3 +177,4 @@ const LoginPage = () => {
 };
 
 export default LoginPage
+
